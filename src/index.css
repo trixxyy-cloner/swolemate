@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/* Self-hosted so the fonts are precached and work offline. Latin covers åäö. */
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('/fonts/barlow-400.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('/fonts/barlow-500.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-600.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('/fonts/barlow-condensed-700.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-display: swap; src: url('/fonts/barlow-condensed-800.woff2') format('woff2'); }
+
+/* Light is the default; data-theme="dark" on <html> swaps every surface color.
+   Plate colors stay the same in both themes, like the real bumper plates. */
+:root {
+  color-scheme: light;
+  --sm-bg: #f1f2ee;
+  --sm-surface: #ffffff;
+  --sm-ink: #1d2228;
+  --sm-muted: #5b636b;
+  --sm-line: #e3e5e0;
+  --sm-hero: #1d2228;
+  --sm-link: #1f5fbf;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sm-bg: #14181c;
+  --sm-surface: #1f252b;
+  --sm-ink: #eef0ec;
+  --sm-muted: #a3aab1;
+  --sm-line: #2e353c;
+  --sm-hero: #2a323a;
+  --sm-link: #7aa7f0;
+}
+
+@theme {
+  --color-bg: var(--sm-bg);
+  --color-surface: var(--sm-surface);
+  --color-ink: var(--sm-ink);
+  --color-muted: var(--sm-muted);
+  --color-line: var(--sm-line);
+  --color-hero: var(--sm-hero);
+  --color-link: var(--sm-link);
+  --color-plate-red: #d2362b;
+  --color-plate-blue: #1f5fbf;
+  --color-plate-yellow: #f2b705;
+  --color-plate-green: #2e8b57;
+  --color-steel: #8c949b;
+  --color-steel-dark: #5b636b;
+
+  --text-nav: 13px;
+  --text-title: 44px;
+
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-plate-yellow);
+  outline-offset: 2px;
+}

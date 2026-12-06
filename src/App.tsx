@@ -1,0 +1,45 @@
+import type { User } from 'firebase/auth'
+import { useEffect, useState } from 'react'
+import { BottomNav, type Tab } from './components/BottomNav.tsx'
+import { Loader } from './components/Loader.tsx'
+import { LoginScreen } from './components/LoginScreen.tsx'
+import { PlaceholderScreen } from './components/PlaceholderScreen.tsx'
+import { ProfileScreen } from './components/ProfileScreen.tsx'
+import { useAuth } from './hooks/useAuth.ts'
+import { useProfile } from './hooks/useProfile.ts'
+import { useTheme } from './hooks/useTheme.ts'
+import { readStoredTheme, storeTheme } from './lib/theme.ts'
+
+function SignedOut({ error }: { error: string | null }) {
+  useTheme(readStoredTheme())
+  return <LoginScreen redirectError={error} />
+}
+
+function SignedIn({ user }: { user: User }) {
+  const profile = useProfile(user.uid)
+  const [tab, setTab] = useState<Tab>('traning')
+  useTheme(profile.theme)
+
+  useEffect(() => storeTheme(profile.theme), [profile.theme])
+
+  return (
+    <>
+      <main className="mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
+        {tab === 'traning' && <PlaceholderScreen title="Träning" text="Här startar och loggar du dina pass." />}
+        {tab === 'kost' && <PlaceholderScreen title="Kost" text="Här loggar du det du äter." />}
+        {tab === 'oversikt' && (
+          <PlaceholderScreen title="Översikt" text="Här ser du veckan: vikt, kalorier och träning." />
+        )}
+        {tab === 'profil' && <ProfileScreen user={user} profile={profile} />}
+      </main>
+      <BottomNav tab={tab} onTabChange={setTab} />
+    </>
+  )
+}
+
+export default function App() {
+  const state = useAuth()
+  if (state.status === 'loading') return <Loader />
+  if (state.status === 'signedOut') return <SignedOut error={state.error} />
+  return <SignedIn user={state.user} />
+}
