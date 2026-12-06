@@ -19,6 +19,7 @@
   --sm-hero: #1d2228;
   --sm-link: #1f5fbf;
   --sm-current: #e8effa;
+  --sm-chart: #1f5fbf;
 }
 
 :root[data-theme='dark'] {
@@ -31,6 +32,7 @@
   --sm-hero: #2a323a;
   --sm-link: #7aa7f0;
   --sm-current: #1e2e46;
+  --sm-chart: #6699e6;
 }
 
 @theme {
@@ -43,6 +45,8 @@
   --color-link: var(--sm-link);
   /* The set being logged right now. */
   --color-current: var(--sm-current);
+  /* Chart series: checked for contrast and lightness against each theme surface. */
+  --color-chart: var(--sm-chart);
   /* Text on the dark hero card, the same in both themes. */
   --color-chalk: #f1f2ee;
   --color-chalk-muted: #b9bfc5;
