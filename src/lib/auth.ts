@@ -1,5 +1,11 @@
 import { FirebaseError } from 'firebase/app'
-import { GoogleAuthProvider, getRedirectResult, signInWithRedirect, signOut as firebaseSignOut } from 'firebase/auth'
+import {
+  GoogleAuthProvider,
+  browserPopupRedirectResolver,
+  getRedirectResult,
+  signInWithRedirect,
+  signOut as firebaseSignOut,
+} from 'firebase/auth'
 import { auth } from './firebase.ts'
 
 const google = new GoogleAuthProvider()
@@ -7,13 +13,13 @@ google.setCustomParameters({ prompt: 'select_account' })
 
 /** Leaves the app for Google's sign-in page; finishRedirectSignIn handles the way back. */
 export async function signInWithGoogle(): Promise<void> {
-  await signInWithRedirect(auth, google)
+  await signInWithRedirect(auth, google, browserPopupRedirectResolver)
 }
 
 /** Called once at startup; returns a message to show when the Google sign-in failed. */
 export async function finishRedirectSignIn(): Promise<string | null> {
   try {
-    await getRedirectResult(auth)
+    await getRedirectResult(auth, browserPopupRedirectResolver)
     return null
   } catch (error) {
     return errorMessage(error)

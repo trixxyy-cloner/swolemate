@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { errorMessage, signInWithGoogle } from '../lib/auth.ts'
+import { onPageRestored } from '../lib/pageRestore.ts'
 import { Barbell } from './Barbell.tsx'
 
 function GoogleLogo() {
@@ -16,6 +17,9 @@ function GoogleLogo() {
 export function LoginScreen({ redirectError }: { redirectError: string | null }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(redirectError)
+
+  // Swiping back from Google restores the page with the button still busy; make it usable again.
+  useEffect(() => onPageRestored(window, () => setBusy(false)), [])
 
   async function handleSignIn() {
     setBusy(true)

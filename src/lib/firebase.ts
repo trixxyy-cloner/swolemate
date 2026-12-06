@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
+import { browserLocalPersistence, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth'
 import { initializeFirestore, persistentLocalCache } from 'firebase/firestore'
 
 // These values identify the Firebase project and are meant to be public;
@@ -13,7 +13,9 @@ const app = initializeApp({
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 })
 
-export const auth = getAuth(app)
+// No popup/redirect resolver here: getAuth() would load Google's sign-in iframe at every start and
+// wait for it, so a weak signal in the gym could hold the app on the loader. Sign-in passes it instead.
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
 
 // The local cache lets the app open instantly and keep working without signal in the gym.
 export const db = initializeFirestore(app, { localCache: persistentLocalCache() })
