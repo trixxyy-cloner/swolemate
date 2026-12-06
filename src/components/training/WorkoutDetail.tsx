@@ -3,12 +3,24 @@ import { relativeDay } from '../../lib/dates.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
 import { deleteWorkout } from '../../lib/trainingStore.ts'
 import { formatKg, formatSets, workingSets, workoutSetCount, workoutVolume, type Workout } from '../../lib/workout.ts'
+import { newRecords } from '../../lib/progress.ts'
+import { TrophyIcon } from '../icons.tsx'
 import { ScreenHeader, Sheet, primaryButton, secondaryButton } from './ui.tsx'
 
-type WorkoutDetailProps = { uid: string; workout: Workout; exercises: Exercise[]; now: number; onBack: () => void }
+type WorkoutDetailProps = {
+  uid: string
+  workout: Workout
+  /** Finished workouts, to tell which sets were records. */
+  history: Workout[]
+  exercises: Exercise[]
+  now: number
+  onBack: () => void
+  onOpenExercise: (exerciseId: string) => void
+}
 
-export function WorkoutDetail({ uid, workout, exercises, now, onBack }: WorkoutDetailProps) {
+export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, onOpenExercise }: WorkoutDetailProps) {
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const records = new Set(newRecords(history, workout).map((r) => r.exerciseId))
   const minutes = workout.finishedAt === null ? null : Math.round((workout.finishedAt - workout.startedAt) / 60_000)
 
   function remove() {
@@ -38,13 +50,27 @@ export function WorkoutDetail({ uid, workout, exercises, now, onBack }: WorkoutD
             const warmups = item.sets.filter((s) => s.warmup)
             const rpes = workingSets(item).flatMap((s) => (s.rpe === null ? [] : [s.rpe]))
             return (
-              <li key={`${item.exerciseId}-${i}`} className="flex flex-col gap-0.5 rounded-2xl bg-surface px-4 py-3">
-                <p className="font-semibold">{exercise.name}</p>
-                {workingSets(item).length > 0 && <p>{formatSets(workingSets(item), exercise.kind)}</p>}
+              <li key={`${item.exerciseId}-${i}`}>
+                <button
+                  type="button"
+                  onClick={() => onOpenExercise(item.exerciseId)}
+                  className="flex w-full flex-col gap-0.5 rounded-2xl bg-surface px-4 py-3 text-left"
+                >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">{exercise.name}</span>
+                  {records.has(item.exerciseId) && (
+                    <span className="flex items-center gap-1 text-sm font-semibold">
+                      <TrophyIcon className="size-4.5 text-plate-green" />
+                      Personbästa
+                    </span>
+                  )}
+                </span>
+                {workingSets(item).length > 0 && <span>{formatSets(workingSets(item), exercise.kind)}</span>}
                 {warmups.length > 0 && (
-                  <p className="text-sm text-muted">Uppvärmning: {formatSets(warmups, exercise.kind)}</p>
+                  <span className="text-sm text-muted">Uppvärmning: {formatSets(warmups, exercise.kind)}</span>
                 )}
-                {rpes.length > 0 && <p className="text-sm text-muted">RPE {rpes.join(', ')}</p>}
+                {rpes.length > 0 && <span className="text-sm text-muted">RPE {rpes.join(', ')}</span>}
+                </button>
               </li>
             )
           })}
