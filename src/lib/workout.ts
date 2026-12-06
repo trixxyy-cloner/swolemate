@@ -166,14 +166,16 @@ export function lastTime(workouts: Workout[], exerciseId: string, excludeId: str
   return null
 }
 
-/** What the weight and reps steppers start at. */
+/** What the weight and reps steppers start at; `suggested` is a progression weight for the first set. */
 export function startingValues(
   exercise: WorkoutExercise,
   last: LoggedSet[] | null,
   kind: ExerciseKind,
+  suggested: number | null = null,
 ): { weight: number; reps: number } {
   const justLogged = workingSets(exercise).at(-1)
   if (justLogged) return { weight: justLogged.weight, reps: justLogged.reps }
+  if (suggested !== null) return { weight: suggested, reps: exercise.plannedReps }
   const first = last?.[0]
   if (first) return { weight: first.weight, reps: exercise.plannedReps }
   return { weight: kind === 'weight' ? 20 : 0, reps: exercise.plannedReps }

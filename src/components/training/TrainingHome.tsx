@@ -1,8 +1,10 @@
 import type { Training } from '../../hooks/useTraining.ts'
 import { relativeDay, todayLabel, workoutsThisWeek } from '../../lib/dates.ts'
 import { findExercise } from '../../lib/exercises.ts'
+import { loggedExercises, newRecords } from '../../lib/progress.ts'
 import { lastDone, nextTemplate, type Template } from '../../lib/templates.ts'
-import { formatKg, workoutSetCount, workoutVolume } from '../../lib/workout.ts'
+import { TrophyIcon } from '../icons.tsx'
+import { formatKg, formatSets, workoutSetCount, workoutVolume } from '../../lib/workout.ts'
 import { PlateRing, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
 type TrainingHomeProps = {
@@ -13,16 +15,24 @@ type TrainingHomeProps = {
   onOpenTemplate: (id: string) => void
   onNewTemplate: () => void
   onOpenWorkout: (id: string) => void
+  onOpenExercise: (exerciseId: string) => void
 }
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 function countLabel(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
 }
 
-export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplate, onNewTemplate, onOpenWorkout }: TrainingHomeProps) {
+export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplate, onNewTemplate, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
   const { templates, workouts, active, exercises } = training
   const next = nextTemplate(templates, workouts)
   const thisWeek = workoutsThisWeek(workouts, now)
+  const latest = workouts[0]
+  // Records from the latest workout stay on show for a week.
+  const record = latest && now - latest.startedAt < WEEK_MS ? newRecords(workouts, latest)[0] : undefined
+  const recordExercise = record && findExercise(exercises, record.exerciseId)
+  const recentExercises = loggedExercises(workouts).slice(0, 8)
 
   return (
     <div className="flex flex-col gap-4.5">
@@ -122,6 +132,42 @@ export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplat
           </button>
         )}
       </section>
+
+      {record && (
+        <button
+          type="button"
+          onClick={() => onOpenExercise(record.exerciseId)}
+          className="flex items-center gap-3.5 rounded-2xl border-2 border-plate-green bg-surface px-4 py-3.5 text-left"
+        >
+          <TrophyIcon className="size-6.5 shrink-0 text-plate-green" />
+          <span className="flex flex-col">
+            <span className="text-sm text-muted">Nytt personbästa</span>
+            <span className="text-lg font-semibold">
+              {recordExercise?.name} {recordExercise && formatSets([{ weight: record.weight, reps: record.reps, rpe: null, warmup: false }], recordExercise.kind)}
+            </span>
+          </span>
+        </button>
+      )}
+
+      {recentExercises.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="font-display text-2xl font-bold">Mina övningar</h2>
+          <ul className="flex flex-col rounded-2xl bg-surface">
+            {recentExercises.map(({ exerciseId, lastDate }) => (
+              <li key={exerciseId} className="border-b border-line last:border-b-0">
+                <button
+                  type="button"
+                  onClick={() => onOpenExercise(exerciseId)}
+                  className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+                >
+                  <span className="font-semibold">{findExercise(exercises, exerciseId).name}</span>
+                  <span className="shrink-0 text-sm text-muted">{relativeDay(lastDate, now)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {workouts.length > 0 && (
         <section className="flex flex-col gap-2.5">

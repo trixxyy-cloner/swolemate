@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { relativeDay, todayLabel, weekStart, workoutsThisWeek } from './dates.ts'
+import { relativeDay, shortDate, todayLabel, weekStart, workoutsThisWeek } from './dates.ts'
 
 // Sunday 6 December 2026, noon.
 const now = new Date(2026, 11, 6, 12).getTime()
@@ -34,4 +34,8 @@ test('counts finished workouts started this week', () => {
 
 test('today written out, capitalized', () => {
   expect(todayLabel(now)).toBe('Söndag 6 december')
+})
+
+test('a short date for chart axes', () => {
+  expect(shortDate(day(3))).toBe('3 dec')
 })

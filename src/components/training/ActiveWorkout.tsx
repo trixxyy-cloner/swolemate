@@ -25,7 +25,8 @@ import {
   undoInSession,
   type Session,
 } from '../../lib/workoutSession.ts'
-import { CheckIcon } from '../icons.tsx'
+import { progressionSuggestion } from '../../lib/progress.ts'
+import { CheckIcon, TrophyIcon } from '../icons.tsx'
 import { ExercisePicker } from './ExercisePicker.tsx'
 import { PlateBar } from './PlateBar.tsx'
 import { Sheet, Stepper, linkButton, primaryButton, secondaryButton } from './ui.tsx'
@@ -225,7 +226,8 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
 
   const exercise = findExercise(exercises, current.exerciseId)
   const last = lastTime(history, current.exerciseId, workout.id)
-  const values = draft ?? startingValues(current, last, exercise.kind)
+  const suggested = exercise.kind === 'weight' ? progressionSuggestion(history, current.exerciseId, workout.id) : null
+  const values = draft ?? startingValues(current, last, exercise.kind, suggested)
   const working = workingSets(current)
   const done = !hasSetsLeft(current)
   const timed = exercise.kind === 'time'
@@ -263,6 +265,12 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
       <div className="flex flex-col gap-0.5">
         <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
         <p className="text-muted">{last ? `Förra gången: ${formatSets(last, exercise.kind)}` : 'Första gången, välj en vikt du klarar med god form.'}</p>
+        {suggested !== null && workingSets(current).length === 0 && (
+          <p className="flex items-center gap-1.5 font-semibold">
+            <TrophyIcon className="size-4.5 shrink-0 text-plate-green" />
+            Alla reps två pass i rad. Dags för +2,5 kg.
+          </p>
+        )}
       </div>
 
       {exercise.equipment === 'Skivstång' && exercise.kind === 'weight' && <PlateBar weight={values.weight} />}

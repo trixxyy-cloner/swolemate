@@ -215,3 +215,13 @@ test('rest is counted from an end time, so it is right after the phone has slept
 test('volume counts working sets only', () => {
   expect(workoutVolume(workout([exercise('a', [set(40, 10, true), set(60, 8), set(60, 8)])]))).toBe(960)
 })
+
+describe('startingValues with a suggested weight', () => {
+  test('the first set starts at the suggested weight', () => {
+    expect(startingValues(exercise('a'), [set(80, 8)], 'weight', 82.5)).toEqual({ weight: 82.5, reps: 8 })
+  })
+
+  test('once a set is logged, the steppers follow that set instead', () => {
+    expect(startingValues(exercise('a', [set(80, 8)]), [set(80, 8)], 'weight', 82.5)).toEqual({ weight: 80, reps: 8 })
+  })
+})

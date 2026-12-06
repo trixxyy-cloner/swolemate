@@ -8,10 +8,17 @@ import { Loader } from '../Loader.tsx'
 import { ActiveWorkout } from './ActiveWorkout.tsx'
 import { TemplateEditor } from './TemplateEditor.tsx'
 import { TrainingHome } from './TrainingHome.tsx'
+import { ExerciseProgress } from './ExerciseProgress.tsx'
 import { WorkoutDetail } from './WorkoutDetail.tsx'
 import { Sheet, primaryButton, secondaryButton } from './ui.tsx'
 
-type View = { kind: 'home' } | { kind: 'template'; id: string } | { kind: 'workout' } | { kind: 'history'; id: string }
+type View =
+  | { kind: 'home' }
+  | { kind: 'template'; id: string }
+  | { kind: 'workout' }
+  | { kind: 'history'; id: string }
+  // back: where the progress screen returns to.
+  | { kind: 'exercise'; id: string; back: { kind: 'home' } | { kind: 'history'; id: string } }
 
 type TrainingTabProps = {
   uid: string
@@ -123,8 +130,32 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
     if (view.kind === 'history') {
       const workout = training.workouts.find((w) => w.id === view.id)
       if (workout) {
-        return <WorkoutDetail uid={uid} workout={workout} exercises={training.exercises} now={now} onBack={home} />
+        return (
+          <WorkoutDetail
+            uid={uid}
+            workout={workout}
+            history={training.workouts}
+            exercises={training.exercises}
+            now={now}
+            onBack={home}
+            onOpenExercise={(id) => setView({ kind: 'exercise', id, back: { kind: 'history', id: workout.id } })}
+          />
+        )
       }
+    }
+
+    if (view.kind === 'exercise') {
+      const { back } = view
+      return (
+        <ExerciseProgress
+          exerciseId={view.id}
+          exercises={training.exercises}
+          workouts={training.workouts}
+          now={now}
+          backLabel={back.kind === 'home' ? 'Träning' : 'Passet'}
+          onBack={() => setView(back)}
+        />
+      )
     }
 
     return (
@@ -136,6 +167,7 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
         onOpenTemplate={(id) => setView({ kind: 'template', id })}
         onNewTemplate={createTemplate}
         onOpenWorkout={(id) => setView({ kind: 'history', id })}
+        onOpenExercise={(id) => setView({ kind: 'exercise', id, back: { kind: 'home' } })}
       />
     )
   }

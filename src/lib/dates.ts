@@ -19,6 +19,12 @@ export function relativeDay(then: number, now: number): string {
     const weeks = Math.floor(days / 7)
     return weeks === 1 ? 'för 1 vecka sedan' : `för ${weeks} veckor sedan`
   }
+  return shortDate(then)
+}
+
+/** "3 dec" */
+export function shortDate(time: number): string {
+  const date = new Date(time)
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`
 }
 
