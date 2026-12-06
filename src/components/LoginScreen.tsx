@@ -34,7 +34,7 @@ export function LoginScreen({ redirectError }: { redirectError: string | null })
       <div className="flex flex-1 flex-col justify-center gap-7">
         <Barbell />
         <div className="flex flex-col items-center gap-2.5 text-center">
-          <h1 className="font-display text-7xl leading-[0.9] font-extrabold tracking-tight">Swolemate</h1>
+          <h1 className="font-display text-7xl leading-none font-extrabold tracking-tight">Swolemate</h1>
           <p className="max-w-70 text-lg text-muted">Träning och kost på samma ställe, för dig och gymgänget.</p>
         </div>
       </div>

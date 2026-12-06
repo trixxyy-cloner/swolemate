@@ -4,6 +4,7 @@ import { BottomNav, type Tab } from './components/BottomNav.tsx'
 import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
 import { PlaceholderScreen } from './components/PlaceholderScreen.tsx'
+import { ProfileScreen } from './components/ProfileScreen.tsx'
 import { useAuth } from './hooks/useAuth.ts'
 import { useProfile } from './hooks/useProfile.ts'
 import { useTheme } from './hooks/useTheme.ts'
@@ -29,7 +30,7 @@ function SignedIn({ user }: { user: User }) {
         {tab === 'oversikt' && (
           <PlaceholderScreen title="Översikt" text="Här ser du veckan: vikt, kalorier och träning." />
         )}
-        {tab === 'profil' && <p>Profil för {user.displayName}</p>}
+        {tab === 'profil' && <ProfileScreen user={user} profile={profile} />}
       </main>
       <BottomNav tab={tab} onTabChange={setTab} />
     </>

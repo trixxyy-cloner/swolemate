@@ -8,10 +8,10 @@ const plates = [
 function Side({ reverse }: { reverse?: boolean }) {
   const ordered = reverse ? [...plates].reverse() : plates
   return (
-    <div className="flex items-center gap-[3px]">
+    <div className="flex items-center gap-0.75">
       {!reverse && <div className="h-15 w-2.5 rounded bg-steel" />}
       {ordered.map((p) => (
-        <div key={p.color} className={`h-35 rounded-[5px] ${p.width} ${p.color}`} />
+        <div key={p.color} className={`h-35 rounded-md ${p.width} ${p.color}`} />
       ))}
       {reverse && <div className="h-15 w-2.5 rounded bg-steel" />}
     </div>

@@ -69,6 +69,20 @@ export function parseGoalInput(text: string, limits: Range): number | null {
   return inRange(value, limits) ? value : null
 }
 
+
+export type GoalInput = { ok: true; value: number | null } | { ok: false }
+
+/** Like parseGoalInput, but an optional goal (target weight) may be emptied to remove it. */
+export function readGoalInput(text: string, limits: Range, optional: boolean): GoalInput {
+  if (optional && text.trim() === '') return { ok: true, value: null }
+  const value = parseGoalInput(text, limits)
+  return value === null ? { ok: false } : { ok: true, value }
+}
+
+export function formatGoal(value: number | null): string {
+  return value === null ? '' : String(value).replace('.', ',')
+}
+
 export function profileDoc(uid: string): DocumentReference {
   return doc(db, 'users', uid)
 }

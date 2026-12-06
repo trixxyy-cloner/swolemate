@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 // The pure functions need no Firebase connection; this keeps the test from starting one.
 vi.mock('./firebase.ts', () => ({ db: {} }))
 
-const { DEFAULT_PROFILE, LIMITS, parseGoalInput, parseProfile } = await import('./profile.ts')
+const { DEFAULT_PROFILE, LIMITS, formatGoal, parseGoalInput, parseProfile, readGoalInput } = await import('./profile.ts')
 
 describe('parseProfile', () => {
   test('a missing document gives the defaults', () => {
@@ -48,5 +48,28 @@ describe('parseGoalInput', () => {
     expect(parseGoalInput('abc', LIMITS.protein)).toBeNull()
     expect(parseGoalInput('-5', LIMITS.protein)).toBeNull()
     expect(parseGoalInput('99999', LIMITS.kcal)).toBeNull()
+  })
+})
+
+describe('readGoalInput', () => {
+  test('an empty optional goal clears it', () => {
+    expect(readGoalInput('  ', LIMITS.weight, true)).toEqual({ ok: true, value: null })
+  })
+
+  test('an empty required goal is rejected', () => {
+    expect(readGoalInput('', LIMITS.protein, false)).toEqual({ ok: false })
+  })
+
+  test('a valid value is saved, an invalid one rejected', () => {
+    expect(readGoalInput('180', LIMITS.protein, false)).toEqual({ ok: true, value: 180 })
+    expect(readGoalInput('abc', LIMITS.weight, true)).toEqual({ ok: false })
+  })
+})
+
+describe('formatGoal', () => {
+  test('uses a decimal comma and shows nothing for no goal', () => {
+    expect(formatGoal(82.5)).toBe('82,5')
+    expect(formatGoal(180)).toBe('180')
+    expect(formatGoal(null)).toBe('')
   })
 })
