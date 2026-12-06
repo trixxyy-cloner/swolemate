@@ -1,0 +1,152 @@
+import type { Training } from '../../hooks/useTraining.ts'
+import { relativeDay, todayLabel, workoutsThisWeek } from '../../lib/dates.ts'
+import { findExercise } from '../../lib/exercises.ts'
+import { lastDone, nextTemplate, type Template } from '../../lib/templates.ts'
+import { formatKg, workoutSetCount, workoutVolume } from '../../lib/workout.ts'
+import { PlateRing, linkButton, primaryButton, secondaryButton } from './ui.tsx'
+
+type TrainingHomeProps = {
+  training: Training
+  now: number
+  onStart: (template: Template | null) => void
+  onContinue: () => void
+  onOpenTemplate: (id: string) => void
+  onNewTemplate: () => void
+  onOpenWorkout: (id: string) => void
+}
+
+function countLabel(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplate, onNewTemplate, onOpenWorkout }: TrainingHomeProps) {
+  const { templates, workouts, active, exercises } = training
+  const next = nextTemplate(templates, workouts)
+  const thisWeek = workoutsThisWeek(workouts, now)
+
+  return (
+    <div className="flex flex-col gap-4.5">
+      <div className="flex flex-col gap-0.5">
+        <p className="text-muted">{todayLabel(now)}</p>
+        <h1 className="font-display text-title leading-none font-extrabold">Träning</h1>
+      </div>
+
+      <div className="flex items-center gap-3">
+        {thisWeek > 0 && (
+          <div aria-hidden="true" className="flex gap-1.5">
+            {Array.from({ length: Math.min(thisWeek, 7) }, (_, i) => (
+              <span key={i} className="flex size-5.5 items-center justify-center rounded-full bg-plate-blue">
+                <span className="size-1 rounded-full bg-bg" />
+              </span>
+            ))}
+          </div>
+        )}
+        <p className="font-medium">
+          {thisWeek === 0 ? 'Inga pass än den här veckan' : `${thisWeek} pass den här veckan`}
+        </p>
+      </div>
+
+      {active ? (
+        <div className="flex flex-col gap-3.5 rounded-2xl bg-hero p-5 text-chalk">
+          <p className="text-sm text-chalk-muted">Pågående pass, startat {relativeDay(active.startedAt, now)}</p>
+          <h2 className="font-display text-6xl leading-none font-extrabold">{active.name}</h2>
+          <button type="button" onClick={onContinue} className={primaryButton}>
+            Fortsätt passet
+          </button>
+        </div>
+      ) : next ? (
+        <div className="flex flex-col gap-3.5 rounded-2xl bg-hero p-5 text-chalk">
+          <div className="flex items-baseline justify-between">
+            <p className="text-sm text-chalk-muted">Nästa pass</p>
+            <p className="text-sm text-chalk-muted">{countLabel(next.exercises.length, 'övning', 'övningar')}</p>
+          </div>
+          <h2 className="font-display text-6xl leading-none font-extrabold">{next.name}</h2>
+          {next.exercises.length > 0 && (
+            <p className="text-chalk-muted">
+              {next.exercises.map((e) => findExercise(exercises, e.exerciseId).name).join(', ')}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => (next.exercises.length > 0 ? onStart(next) : onOpenTemplate(next.id))}
+            className={primaryButton}
+          >
+            {next.exercises.length > 0 ? 'Starta pass' : 'Lägg till övningar'}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3.5 rounded-2xl bg-hero p-5 text-chalk">
+          <h2 className="font-display text-4xl leading-none font-extrabold">Kom igång</h2>
+          <p className="text-chalk-muted">Gör ett schema med dina övningar, eller kör ett eget pass direkt.</p>
+          <button type="button" onClick={onNewTemplate} className={primaryButton}>
+            Gör ditt första schema
+          </button>
+        </div>
+      )}
+
+      <section className="flex flex-col gap-2.5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-2xl font-bold">Mina scheman</h2>
+          <button type="button" onClick={onNewTemplate} className={linkButton}>
+            Nytt schema
+          </button>
+        </div>
+        {templates.length > 0 && (
+          <ul className="flex flex-col rounded-2xl bg-surface">
+            {templates.map((template, index) => {
+              const last = lastDone(workouts, template.id)
+              return (
+                <li key={template.id} className="border-b border-line last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenTemplate(template.id)}
+                    className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left"
+                  >
+                    <PlateRing index={index} />
+                    <span className="flex grow flex-col">
+                      <span className="text-lg font-semibold">{template.name}</span>
+                      <span className="text-sm text-muted">
+                        {countLabel(template.exercises.length, 'övning', 'övningar')}
+                        {last !== null && `, senast ${relativeDay(last, now)}`}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {!active && (
+          <button type="button" onClick={() => onStart(null)} className={secondaryButton}>
+            Starta tomt pass
+          </button>
+        )}
+      </section>
+
+      {workouts.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="font-display text-2xl font-bold">Senaste passen</h2>
+          <ul className="flex flex-col rounded-2xl bg-surface">
+            {workouts.slice(0, 10).map((workout) => (
+              <li key={workout.id} className="border-b border-line last:border-b-0">
+                <button
+                  type="button"
+                  onClick={() => onOpenWorkout(workout.id)}
+                  className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+                >
+                  <span className="flex flex-col">
+                    <span className="font-semibold">{workout.name}</span>
+                    <span className="text-sm text-muted">
+                      {workoutSetCount(workout)} set, {formatKg(workoutVolume(workout))} kg
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-sm text-muted">{relativeDay(workout.startedAt, now)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
