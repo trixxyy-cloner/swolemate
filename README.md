@@ -6,7 +6,7 @@ Training and diet tracking PWA for me and my gym friends. React + Vite + Tailwin
 
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill in the Firebase web config.
-3. `npm run dev`
+3. `npm run dev` (sign-in opens in a popup locally; the live app redirects to Google)
 
 Checks: `npm run lint`, `npm test`, `npm run build`.
 

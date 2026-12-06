@@ -3,6 +3,7 @@ import {
   GoogleAuthProvider,
   browserPopupRedirectResolver,
   getRedirectResult,
+  signInWithPopup,
   signInWithRedirect,
   signOut as firebaseSignOut,
 } from 'firebase/auth'
@@ -13,6 +14,12 @@ google.setCustomParameters({ prompt: 'select_account' })
 
 /** Leaves the app for Google's sign-in page; finishRedirectSignIn handles the way back. */
 export async function signInWithGoogle(): Promise<void> {
+  // The redirect needs the sign-in pages on the app's own https host (vercel.json); the dev server is
+  // plain http, so local development uses a popup instead.
+  if (import.meta.env.DEV) {
+    await signInWithPopup(auth, google, browserPopupRedirectResolver)
+    return
+  }
   await signInWithRedirect(auth, google, browserPopupRedirectResolver)
 }
 
