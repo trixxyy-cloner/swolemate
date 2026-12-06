@@ -2,6 +2,7 @@ import type { Training } from '../../hooks/useTraining.ts'
 import { relativeDay, todayLabel, workoutsThisWeek } from '../../lib/dates.ts'
 import { findExercise } from '../../lib/exercises.ts'
 import { lastDone, nextTemplate, type Template } from '../../lib/templates.ts'
+import { formatKg, workoutSetCount, workoutVolume } from '../../lib/workout.ts'
 import { PlateRing, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
 type TrainingHomeProps = {
@@ -133,8 +134,13 @@ export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplat
                   onClick={() => onOpenWorkout(workout.id)}
                   className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
                 >
-                  <span className="font-semibold">{workout.name}</span>
-                  <span className="text-sm text-muted">{relativeDay(workout.startedAt, now)}</span>
+                  <span className="flex flex-col">
+                    <span className="font-semibold">{workout.name}</span>
+                    <span className="text-sm text-muted">
+                      {workoutSetCount(workout)} set, {formatKg(workoutVolume(workout))} kg
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-sm text-muted">{relativeDay(workout.startedAt, now)}</span>
                 </button>
               </li>
             ))}

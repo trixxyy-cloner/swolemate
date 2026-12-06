@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react'
+import { useNow } from '../../hooks/useNow.ts'
+import { useTraining } from '../../hooks/useTraining.ts'
+import { newTemplate, type Template } from '../../lib/templates.ts'
+import { deleteWorkout, newId, saveTemplate, saveWorkout } from '../../lib/trainingStore.ts'
+import { startWorkout } from '../../lib/workout.ts'
+import { Loader } from '../Loader.tsx'
+import { ActiveWorkout } from './ActiveWorkout.tsx'
+import { TemplateEditor } from './TemplateEditor.tsx'
+import { TrainingHome } from './TrainingHome.tsx'
+import { WorkoutDetail } from './WorkoutDetail.tsx'
+import { Sheet, primaryButton, secondaryButton } from './ui.tsx'
+
+type View = { kind: 'home' } | { kind: 'template'; id: string } | { kind: 'workout' } | { kind: 'history'; id: string }
+
+type TrainingTabProps = {
+  uid: string
+  /** True while a workout fills the screen, so the app can hide the bottom menu. */
+  onImmersiveChange: (immersive: boolean) => void
+}
+
+export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
+  const training = useTraining(uid)
+  const now = useNow(60_000)
+  const [view, setView] = useState<View>({ kind: 'home' })
+  // The template someone tried to start while another workout was running (null = empty workout).
+  const [pendingStart, setPendingStart] = useState<{ template: Template | null } | null>(null)
+  const home = () => setView({ kind: 'home' })
+  const { active } = training
+
+  const immersive = view.kind === 'workout' && active !== null
+  useEffect(() => onImmersiveChange(immersive), [immersive, onImmersiveChange])
+
+  function begin(template: Template | null) {
+    saveWorkout(uid, startWorkout(newId(uid, 'workouts'), template, Date.now()))
+    setView({ kind: 'workout' })
+  }
+
+  function start(template: Template | null) {
+    if (active) setPendingStart({ template })
+    else begin(template)
+  }
+
+  function createTemplate() {
+    const template = newTemplate(newId(uid, 'templates'), Date.now())
+    saveTemplate(uid, template)
+    setView({ kind: 'template', id: template.id })
+  }
+
+  if (training.loading) return <Loader />
+
+  return (
+    <>
+      {renderView()}
+      {pendingStart && active && (
+        <Sheet title="Du har redan ett pass igång" onClose={() => setPendingStart(null)}>
+          <p className="text-muted">{active.name} är inte avslutat.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setPendingStart(null)
+              setView({ kind: 'workout' })
+            }}
+            className={primaryButton}
+          >
+            Fortsätt det passet
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              deleteWorkout(uid, active.id)
+              begin(pendingStart.template)
+              setPendingStart(null)
+            }}
+            className={`${secondaryButton} text-plate-red`}
+          >
+            Släng det och starta nytt
+          </button>
+        </Sheet>
+      )}
+    </>
+  )
+
+  function renderView() {
+    if (view.kind === 'workout' && active) {
+      return (
+        <ActiveWorkout
+          // A new workout starts with fresh screen state.
+          key={active.id}
+          uid={uid}
+          workout={active}
+          exercises={training.exercises}
+          history={training.workouts}
+          onDone={home}
+        />
+      )
+    }
+
+    if (view.kind === 'template') {
+      const template = training.templates.find((t) => t.id === view.id)
+      if (template) {
+        return (
+          <TemplateEditor
+            uid={uid}
+            template={template}
+            exercises={training.exercises}
+            onBack={home}
+            onStart={start}
+            onOpen={(id) => setView({ kind: 'template', id })}
+          />
+        )
+      }
+    }
+
+    if (view.kind === 'history') {
+      const workout = training.workouts.find((w) => w.id === view.id)
+      if (workout) {
+        return <WorkoutDetail uid={uid} workout={workout} exercises={training.exercises} now={now} onBack={home} />
+      }
+    }
+
+    return (
+      <TrainingHome
+        training={training}
+        now={now}
+        onStart={start}
+        onContinue={() => setView({ kind: 'workout' })}
+        onOpenTemplate={(id) => setView({ kind: 'template', id })}
+        onNewTemplate={createTemplate}
+        onOpenWorkout={(id) => setView({ kind: 'history', id })}
+      />
+    )
+  }
+}

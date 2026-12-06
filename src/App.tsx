@@ -5,6 +5,7 @@ import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
 import { PlaceholderScreen } from './components/PlaceholderScreen.tsx'
 import { ProfileScreen } from './components/ProfileScreen.tsx'
+import { TrainingTab } from './components/training/TrainingTab.tsx'
 import { useAuth } from './hooks/useAuth.ts'
 import { useProfile } from './hooks/useProfile.ts'
 import { useTheme } from './hooks/useTheme.ts'
@@ -18,6 +19,8 @@ function SignedOut({ error }: { error: string | null }) {
 function SignedIn({ user }: { user: User }) {
   const profile = useProfile(user.uid)
   const [tab, setTab] = useState<Tab>('traning')
+  // A running workout takes the whole screen; the menu would only invite mis-taps.
+  const [immersive, setImmersive] = useState(false)
   useTheme(profile.theme)
 
   useEffect(() => storeTheme(profile.theme), [profile.theme])
@@ -25,14 +28,14 @@ function SignedIn({ user }: { user: User }) {
   return (
     <>
       <main className="mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
-        {tab === 'traning' && <PlaceholderScreen title="Träning" text="Här startar och loggar du dina pass." />}
+        {tab === 'traning' && <TrainingTab uid={user.uid} onImmersiveChange={setImmersive} />}
         {tab === 'kost' && <PlaceholderScreen title="Kost" text="Här loggar du det du äter." />}
         {tab === 'oversikt' && (
           <PlaceholderScreen title="Översikt" text="Här ser du veckan: vikt, kalorier och träning." />
         )}
         {tab === 'profil' && <ProfileScreen user={user} profile={profile} />}
       </main>
-      <BottomNav tab={tab} onTabChange={setTab} />
+      {!(immersive && tab === 'traning') && <BottomNav tab={tab} onTabChange={setTab} />}
     </>
   )
 }
