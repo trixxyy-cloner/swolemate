@@ -3,7 +3,7 @@ import { useNow } from '../../hooks/useNow.ts'
 import { useTraining } from '../../hooks/useTraining.ts'
 import { newTemplate, type Template } from '../../lib/templates.ts'
 import { deleteWorkout, newId, saveTemplate, saveWorkout } from '../../lib/trainingStore.ts'
-import { startWorkout } from '../../lib/workout.ts'
+import { startWorkout, type Workout } from '../../lib/workout.ts'
 import { Loader } from '../Loader.tsx'
 import { ActiveWorkout } from './ActiveWorkout.tsx'
 import { TemplateEditor } from './TemplateEditor.tsx'
@@ -25,14 +25,22 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
   const [view, setView] = useState<View>({ kind: 'home' })
   // The template someone tried to start while another workout was running (null = empty workout).
   const [pendingStart, setPendingStart] = useState<{ template: Template | null } | null>(null)
-  const home = () => setView({ kind: 'home' })
-  const { active } = training
+  // A workout just started is used at once instead of waiting for Firestore's snapshot: a second tap on
+  // "Starta pass" then sees it and cannot start a duplicate.
+  const [started, setStarted] = useState<Workout | null>(null)
+  const active = started ?? training.active
+  const home = () => {
+    setStarted(null)
+    setView({ kind: 'home' })
+  }
 
   const immersive = view.kind === 'workout' && active !== null
   useEffect(() => onImmersiveChange(immersive), [immersive, onImmersiveChange])
 
   function begin(template: Template | null) {
-    saveWorkout(uid, startWorkout(newId(uid, 'workouts'), template, Date.now()))
+    const workout = startWorkout(newId(uid, 'workouts'), template, Date.now())
+    saveWorkout(uid, workout)
+    setStarted(workout)
     setView({ kind: 'workout' })
   }
 

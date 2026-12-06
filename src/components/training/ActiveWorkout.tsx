@@ -1,25 +1,30 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNow } from '../../hooks/useNow.ts'
 import { useRestTimer } from '../../hooks/useRestTimer.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
 import { deleteWorkout, saveWorkout } from '../../lib/trainingStore.ts'
 import {
   addExercise,
-  afterSet,
   formatClock,
   formatKg,
   formatSets,
   lastTime,
-  logSet,
-  removeExercise,
-  removeLastSet,
-  setRpe,
   startingValues,
   toggleWorkoutSuperset,
   workingSets,
   type Workout,
   type WorkoutExercise,
 } from '../../lib/workout.ts'
+import {
+  goToExercise,
+  lastSetTarget,
+  logInSession,
+  openSession,
+  removeExerciseInSession,
+  rpeInSession,
+  undoInSession,
+  type Session,
+} from '../../lib/workoutSession.ts'
 import { CheckIcon } from '../icons.tsx'
 import { ExercisePicker } from './ExercisePicker.tsx'
 import { PlateBar } from './PlateBar.tsx'
@@ -39,10 +44,6 @@ const RPE_CHOICES = [6, 7, 8, 9, 10]
 
 const hasSetsLeft = (e: WorkoutExercise) => workingSets(e).length < e.plannedSets
 
-function firstWithSetsLeft(workout: Workout): number {
-  return Math.max(0, workout.exercises.findIndex(hasSetsLeft))
-}
-
 /** The next exercise after `index` that still has planned sets, going round; null when all are done. */
 function nextWithSetsLeft(workout: Workout, index: number): number | null {
   const n = workout.exercises.length
@@ -53,29 +54,41 @@ function nextWithSetsLeft(workout: Workout, index: number): number | null {
   return null
 }
 
-export function ActiveWorkout({ uid, workout, exercises, history, onDone }: ActiveWorkoutProps) {
-  const [chosenIndex, setChosenIndex] = useState(() => firstWithSetsLeft(workout))
+export function ActiveWorkout({ uid, workout: initial, exercises, history, onDone }: ActiveWorkoutProps) {
+  // The screen owns the running workout. Every change builds on the newest version kept here, not on
+  // the Firestore snapshot, which can lag behind fast taps on a slow phone and would drop a set.
+  const [session, setSession] = useState(() => openSession(initial))
+  const latest = useRef(session)
   // null = follow the suggested values; set once the person touches a stepper.
   const [draft, setDraft] = useState<{ weight: number; reps: number } | null>(null)
   const [warmup, setWarmup] = useState(false)
   const [panel, setPanel] = useState<'none' | 'exercises' | 'finish' | 'picker'>('none')
-  const rest = useRestTimer(workout.id)
+  const rest = useRestTimer(initial.id)
   const now = useNow(30_000)
 
-  const save = (next: Workout) => saveWorkout(uid, next)
-  const index = Math.min(chosenIndex, workout.exercises.length - 1)
+  const { workout, index } = session
   const current = workout.exercises[index]
   const minutes = Math.max(0, Math.floor((now - workout.startedAt) / 60_000))
 
-  function goTo(i: number) {
-    setChosenIndex(i)
+  function commit(next: Session, persist = true) {
+    latest.current = next
+    setSession(next)
+    if (persist) saveWorkout(uid, next.workout)
+  }
+
+  function resetInputs() {
     setDraft(null)
     setWarmup(false)
   }
 
+  function goTo(i: number) {
+    commit(goToExercise(latest.current, i), false)
+    resetInputs()
+  }
+
   function finish() {
     rest.skip()
-    save({ ...workout, finishedAt: Date.now() })
+    saveWorkout(uid, { ...latest.current.workout, finishedAt: Date.now() })
     onDone()
   }
 
@@ -107,9 +120,10 @@ export function ActiveWorkout({ uid, workout, exercises, history, onDone }: Acti
           exercises={exercises}
           onClose={() => setPanel('none')}
           onPick={(exercise) => {
-            const next = addExercise(workout, exercise.id, exercise.kind)
-            save(next)
-            goTo(next.exercises.length - 1)
+            const { workout: before } = latest.current
+            const added = addExercise(before, exercise.id, exercise.kind)
+            commit(goToExercise({ ...latest.current, workout: added }, added.exercises.length - 1))
+            resetInputs()
             setPanel('none')
           }}
         />
@@ -145,7 +159,7 @@ export function ActiveWorkout({ uid, workout, exercises, history, onDone }: Acti
                     {!last && (
                       <button
                         type="button"
-                        onClick={() => save(toggleWorkoutSuperset(workout, i))}
+                        onClick={() => commit({ ...latest.current, workout: toggleWorkoutSuperset(latest.current.workout, i) })}
                         aria-pressed={joined}
                         className={`flex min-h-11 grow items-center justify-center rounded-lg text-sm font-semibold ${joined ? 'bg-plate-yellow text-plate-black' : 'bg-bg'}`}
                       >
@@ -155,7 +169,10 @@ export function ActiveWorkout({ uid, workout, exercises, history, onDone }: Acti
                     {item.sets.length === 0 && (
                       <button
                         type="button"
-                        onClick={() => save(removeExercise(workout, i))}
+                        onClick={() => {
+                          commit(removeExerciseInSession(latest.current, i))
+                          setDraft(null)
+                        }}
                         className="flex min-h-11 grow items-center justify-center rounded-lg bg-bg text-sm font-semibold text-plate-red"
                       >
                         Ta bort
@@ -213,25 +230,25 @@ export function ActiveWorkout({ uid, workout, exercises, history, onDone }: Acti
   const done = !hasSetsLeft(current)
   const timed = exercise.kind === 'time'
   const repStep = timed ? 5 : 1
-  const lastSet = current.sets.at(-1)
+  // In a superset the set just logged belongs to the exercise the screen jumped away from.
+  const target = lastSetTarget(session)
+  const targetExercise = workout.exercises[target]
+  const targetName = target === index ? null : findExercise(exercises, targetExercise?.exerciseId ?? '').name
+  const lastSet = targetExercise?.sets.at(-1)
   const following = nextWithSetsLeft(workout, index)
 
   function log() {
-    const next = logSet(workout, index, { weight: timed ? 0 : values.weight, reps: values.reps, rpe: null, warmup })
-    save(next)
-    const { next: nextIndex, rest: shouldRest } = afterSet(next, index)
-    if (shouldRest) rest.start(workout.restSeconds)
-    if (nextIndex !== index) goTo(nextIndex)
-    else {
-      setDraft(null)
-      setWarmup(false)
-    }
+    const set = { weight: timed ? 0 : values.weight, reps: values.reps, rpe: null, warmup }
+    const { session: next, rest: shouldRest } = logInSession(latest.current, set)
+    commit(next)
+    if (shouldRest) rest.start(next.workout.restSeconds)
+    resetInputs()
   }
 
   function undo() {
     rest.skip()
-    save(removeLastSet(workout, index))
-    setDraft(null)
+    commit(undoInSession(latest.current))
+    resetInputs()
   }
 
   const change = (patch: Partial<typeof values>) => setDraft({ ...values, ...patch })
@@ -302,13 +319,13 @@ export function ActiveWorkout({ uid, workout, exercises, history, onDone }: Acti
 
       {lastSet && !lastSet.warmup && (
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted">Hur tungt? (RPE)</span>
+          <span className="text-sm text-muted">{targetName ? `Hur tungt var ${targetName}? (RPE)` : 'Hur tungt? (RPE)'}</span>
           <div className="flex gap-1.5">
             {RPE_CHOICES.map((n) => (
               <button
                 key={n}
                 type="button"
-                onClick={() => save(setRpe(workout, index, lastSet.rpe === n ? null : n))}
+                onClick={() => commit(rpeInSession(latest.current, lastSet.rpe === n ? null : n))}
                 aria-pressed={lastSet.rpe === n}
                 aria-label={`RPE ${n}`}
                 className={`flex size-11 items-center justify-center rounded-lg font-semibold ${lastSet.rpe === n ? 'bg-ink text-bg' : 'bg-surface'}`}
@@ -325,9 +342,9 @@ export function ActiveWorkout({ uid, workout, exercises, history, onDone }: Acti
           <input type="checkbox" checked={warmup} onChange={(event) => setWarmup(event.target.checked)} className="size-5" />
           Uppvärmningsset
         </label>
-        {current.sets.length > 0 && (
+        {lastSet && (
           <button type="button" onClick={undo} className={linkButton}>
-            Ångra senaste set
+            {targetName ? `Ångra set i ${targetName}` : 'Ångra senaste set'}
           </button>
         )}
       </div>
