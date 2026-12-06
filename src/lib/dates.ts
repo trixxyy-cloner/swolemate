@@ -33,3 +33,9 @@ export function workoutsThisWeek(workouts: { startedAt: number; finishedAt: numb
   const start = weekStart(now)
   return workouts.filter((w) => w.finishedAt !== null && w.startedAt >= start).length
 }
+
+/** Today's date the Swedish way: "Söndag 6 december". */
+export function todayLabel(now: number): string {
+  const text = new Date(now).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}

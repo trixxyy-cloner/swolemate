@@ -18,6 +18,7 @@
   --sm-line: #e3e5e0;
   --sm-hero: #1d2228;
   --sm-link: #1f5fbf;
+  --sm-current: #e8effa;
 }
 
 :root[data-theme='dark'] {
@@ -29,6 +30,7 @@
   --sm-line: #2e353c;
   --sm-hero: #2a323a;
   --sm-link: #7aa7f0;
+  --sm-current: #1e2e46;
 }
 
 @theme {
@@ -39,10 +41,17 @@
   --color-line: var(--sm-line);
   --color-hero: var(--sm-hero);
   --color-link: var(--sm-link);
+  /* The set being logged right now. */
+  --color-current: var(--sm-current);
+  /* Text on the dark hero card, the same in both themes. */
+  --color-chalk: #f1f2ee;
+  --color-chalk-muted: #b9bfc5;
   --color-plate-red: #d2362b;
   --color-plate-blue: #1f5fbf;
   --color-plate-yellow: #f2b705;
   --color-plate-green: #2e8b57;
+  --color-plate-white: #e3e5e0;
+  --color-plate-black: #1d2228;
   --color-steel: #8c949b;
   --color-steel-dark: #5b636b;
 

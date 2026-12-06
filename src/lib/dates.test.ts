@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { relativeDay, weekStart, workoutsThisWeek } from './dates.ts'
+import { relativeDay, todayLabel, weekStart, workoutsThisWeek } from './dates.ts'
 
 // Sunday 6 December 2026, noon.
 const now = new Date(2026, 11, 6, 12).getTime()
@@ -30,4 +30,8 @@ test('the week starts on Monday at midnight', () => {
 test('counts finished workouts started this week', () => {
   const w = (startedAt: number) => ({ startedAt, finishedAt: startedAt + 1 })
   expect(workoutsThisWeek([w(day(6)), w(day(30, 10)), w(day(29, 10))], now)).toBe(2)
+})
+
+test('today written out, capitalized', () => {
+  expect(todayLabel(now)).toBe('Söndag 6 december')
 })
