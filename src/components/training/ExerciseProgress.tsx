@@ -44,7 +44,7 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
   })
   const first = points[0]
   const last = points.at(-1)
-  const chartTitle = weighted ? 'Beräknat 1RM per pass' : timed ? 'Längsta tid per pass' : 'Flest reps per pass'
+  const chartTitle = weighted ? 'Beräknat 1RM per pass, kg' : timed ? 'Längsta tid per pass, sekunder' : 'Flest reps per pass'
   const format = weighted ? kg : unit
 
   return (
@@ -79,6 +79,7 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
           <LineChart
             points={points}
             formatValue={format}
+            formatTick={formatKg}
             summary={`${chartTitle}: från ${format(first.value)} till ${format(last.value)} på ${points.length} pass.`}
           />
         </section>

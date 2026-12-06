@@ -113,10 +113,24 @@ export function loggedExercises(workouts: Workout[]): { exerciseId: string; last
   return [...last].map(([exerciseId, lastDate]) => ({ exerciseId, lastDate })).sort((a, b) => b.lastDate - a.lastDate)
 }
 
-/** The y-range of a chart: some air around the values, never flat, never below zero. */
-export function chartScale(values: number[]): { min: number; max: number } {
+/** 1, 2 or 5 times a power of ten: the smallest such step of at least raw, and never below 1. */
+function niceStep(raw: number): number {
+  const power = 10 ** Math.floor(Math.log10(Math.max(raw, 1)))
+  return [1, 2, 5, 10].map((m) => m * power).find((step) => step >= raw) ?? 10 * power
+}
+
+/**
+ * The y-axis of a chart: some air around the values, never flat, never below zero, with gridlines at
+ * round numbers so every label sits exactly on its line.
+ */
+export function chartAxis(values: number[]): { min: number; max: number; ticks: number[] } {
   const low = Math.min(...values)
   const high = Math.max(...values)
   const pad = high > low ? (high - low) * 0.15 : Math.max(high * 0.05, 1)
-  return { min: Math.max(0, low - pad), max: high + pad }
+  const step = niceStep((high - low + 2 * pad) / 2)
+  const min = Math.max(0, Math.floor((low - pad) / step) * step)
+  const max = Math.ceil((high + pad) / step) * step
+  const ticks: number[] = []
+  for (let t = min; t <= max + step / 2; t += step) ticks.push(Math.round(t * 100) / 100)
+  return { min, max, ticks }
 }

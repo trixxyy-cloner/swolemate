@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  chartScale,
+  chartAxis,
   estimatedOneRepMax,
   exerciseSessions,
   loggedExercises,
@@ -152,19 +152,31 @@ test('logged exercises, most recently done first', () => {
   ])
 })
 
-describe('chartScale', () => {
-  test('pads the range around the values', () => {
-    const { min, max } = chartScale([100, 120])
-    expect(min).toBeLessThan(100)
-    expect(max).toBeGreaterThan(120)
+describe('chartAxis', () => {
+  const isMultiple = (n: number, step: number) => Math.abs(n / step - Math.round(n / step)) < 1e-9
+
+  test('round tick values that cover the data', () => {
+    const { min, max, ticks } = chartAxis([116.5, 119.5])
+    expect(min).toBeLessThanOrEqual(116.5)
+    expect(max).toBeGreaterThanOrEqual(119.5)
+    expect(ticks[0]).toBe(min)
+    expect(ticks.at(-1)).toBe(max)
+    const step = ticks[1]! - ticks[0]!
+    expect([1, 2, 2.5, 5, 10, 20, 25, 50]).toContain(step)
+    for (const t of ticks) expect(isMultiple(t, step)).toBe(true)
+  })
+
+  test('whole numbers for reps', () => {
+    expect(chartAxis([9, 12]).ticks.every(Number.isInteger)).toBe(true)
   })
 
   test('a flat line still gets a range', () => {
-    const { min, max } = chartScale([100, 100])
+    const { min, max } = chartAxis([100, 100])
     expect(max).toBeGreaterThan(min)
   })
 
   test('never goes below zero', () => {
-    expect(chartScale([1, 2]).min).toBeGreaterThanOrEqual(0)
+    expect(chartAxis([0, 0]).min).toBe(0)
+    expect(chartAxis([1, 2]).min).toBeGreaterThanOrEqual(0)
   })
 })

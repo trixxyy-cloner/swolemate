@@ -165,8 +165,8 @@ export function lastTime(workouts: Workout[], exerciseId: string, excludeId: str
   }
   return null
 }
+
 /** What the weight and reps steppers start at; `suggested` is a progression weight for the first set. */
-/** What the weight and reps steppers start at.  is a progression weight for the first set. */
 export function startingValues(
   exercise: WorkoutExercise,
   last: LoggedSet[] | null,

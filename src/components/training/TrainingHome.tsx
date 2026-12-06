@@ -4,7 +4,7 @@ import { findExercise } from '../../lib/exercises.ts'
 import { loggedExercises, newRecords } from '../../lib/progress.ts'
 import { lastDone, nextTemplate, type Template } from '../../lib/templates.ts'
 import { TrophyIcon } from '../icons.tsx'
-import { formatKg, workoutSetCount, workoutVolume } from '../../lib/workout.ts'
+import { formatKg, formatSets, workoutSetCount, workoutVolume } from '../../lib/workout.ts'
 import { PlateRing, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
 type TrainingHomeProps = {
@@ -31,6 +31,7 @@ export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplat
   const latest = workouts[0]
   // Records from the latest workout stay on show for a week.
   const record = latest && now - latest.startedAt < WEEK_MS ? newRecords(workouts, latest)[0] : undefined
+  const recordExercise = record && findExercise(exercises, record.exerciseId)
   const recentExercises = loggedExercises(workouts).slice(0, 8)
 
   return (
@@ -142,7 +143,7 @@ export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplat
           <span className="flex flex-col">
             <span className="text-sm text-muted">Nytt personbästa</span>
             <span className="text-lg font-semibold">
-              {findExercise(exercises, record.exerciseId).name} {formatKg(record.weight)} kg × {record.reps}
+              {recordExercise?.name} {recordExercise && formatSets([{ weight: record.weight, reps: record.reps, rpe: null, warmup: false }], recordExercise.kind)}
             </span>
           </span>
         </button>
