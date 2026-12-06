@@ -1,10 +1,12 @@
 import { onSnapshot } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { DEFAULT_PROFILE, parseProfile, profileDoc, type Profile } from '../lib/profile.ts'
+import { readStoredTheme } from '../lib/theme.ts'
 
 /** The signed-in person's profile, live. Offline, Firestore answers from the phone's cache. */
 export function useProfile(uid: string): Profile {
-  const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE)
+  // Until Firestore answers, the theme stored on the phone avoids a flash of the wrong theme.
+  const [profile, setProfile] = useState<Profile>(() => ({ ...DEFAULT_PROFILE, theme: readStoredTheme() }))
 
   useEffect(
     () =>

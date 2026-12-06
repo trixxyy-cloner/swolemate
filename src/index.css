@@ -46,6 +46,9 @@
   --color-steel: #8c949b;
   --color-steel-dark: #5b636b;
 
+  --text-nav: 13px;
+  --text-title: 44px;
+
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 }
