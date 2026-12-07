@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
 import { useNow } from '../../hooks/useNow.ts'
+import { useScreenScroll } from '../../hooks/useScreenScroll.ts'
 import { useTraining } from '../../hooks/useTraining.ts'
 import { t } from '../../lib/i18n.ts'
 import { newTemplate, type Template } from '../../lib/templates.ts'
@@ -42,6 +44,13 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
     setStarted(null)
     setView({ kind: 'home' })
   }
+
+  // Leaving a running workout only goes to the start screen; it goes on until it is finished there.
+  useBack(home, view.kind !== 'home')
+  // Progress opened from a workout lies one step further in, on top of that workout.
+  const fromWorkout = view.kind === 'exercise' && view.back.kind === 'history' ? view.back : null
+  useBack(() => fromWorkout && setView(fromWorkout), fromWorkout !== null)
+  useScreenScroll('id' in view ? `${view.kind}-${view.id}` : view.kind)
 
   const immersive = view.kind === 'workout' && active !== null
   useEffect(() => onImmersiveChange(immersive), [immersive, onImmersiveChange])

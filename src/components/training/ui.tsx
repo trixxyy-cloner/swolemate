@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
 import { t } from '../../lib/i18n.ts'
 import { ChevronLeftIcon } from '../icons.tsx'
 
@@ -83,9 +84,10 @@ export function SmallStepper({ label, value, unit, step, onChange }: SmallSteppe
   )
 }
 
-/** A panel that slides up from the bottom, over everything; Escape or the backdrop closes it. */
+/** A panel that slides up from the bottom, over everything; Back, Escape or the backdrop closes it. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const titleId = useId()
+  useBack(onClose)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

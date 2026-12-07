@@ -1,8 +1,10 @@
 import type { User } from 'firebase/auth'
 import type { ReactNode } from 'react'
+import { useBack } from '../hooks/useBack.ts'
 import { useCollection } from '../hooks/useCollection.ts'
 import { useFoods } from '../hooks/useDiet.ts'
 import { useNow } from '../hooks/useNow.ts'
+import { useScreenScroll } from '../hooks/useScreenScroll.ts'
 import { dateKey } from '../lib/dates.ts'
 import { formatWhole } from '../lib/foods.ts'
 import { t } from '../lib/i18n.ts'
@@ -56,6 +58,8 @@ export function ProfileScreen({ user, profile, page, onPageChange }: ProfileScre
   const workouts = useCollection(uid, 'workouts', parseWorkout)
   const today = dateKey(useNow(60_000))
   const goHome = () => onPageChange('home')
+  useBack(goHome, page !== 'home')
+  useScreenScroll(page)
 
   if (page === 'goals') return <GoalsScreen uid={uid} profile={profile} onBack={goHome} />
   if (page === 'settings') return <SettingsScreen uid={uid} profile={profile} onBack={goHome} />

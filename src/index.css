@@ -73,6 +73,11 @@
   --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 }
 
+/* The page behind an open panel stays still. */
+html:has([aria-modal="true"]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
