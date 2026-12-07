@@ -310,7 +310,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
           )
         })}
         {!done && (
-          <li className="flex h-11.5 items-center gap-3 border-b border-line bg-current px-4 last:border-b-0">
+          <li className="flex h-11.5 items-center gap-3 border-b border-line bg-current-set px-4 last:border-b-0">
             <span className="w-12 text-sm text-muted">{warmup ? 'Uppv.' : `Set ${working.length + 1}`}</span>
             <span className="grow text-lg font-semibold">{setLabel(values.reps)}</span>
           </li>

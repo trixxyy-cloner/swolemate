@@ -18,7 +18,7 @@
   --sm-line: #e3e5e0;
   --sm-hero: #1d2228;
   --sm-link: #1f5fbf;
-  --sm-current: #e8effa;
+  --sm-current-set: #e8effa;
   --sm-chart: #1f5fbf;
   --sm-chart-neutral: #8c949b;
   --sm-tint: #fdf3d0;
@@ -33,7 +33,7 @@
   --sm-line: #2e353c;
   --sm-hero: #2a323a;
   --sm-link: #7aa7f0;
-  --sm-current: #1e2e46;
+  --sm-current-set: #1e2e46;
   --sm-chart: #6699e6;
   --sm-chart-neutral: #6b747d;
   --sm-tint: #3a3218;
@@ -48,7 +48,7 @@
   --color-hero: var(--sm-hero);
   --color-link: var(--sm-link);
   /* The set being logged right now. */
-  --color-current: var(--sm-current);
+  --color-current-set: var(--sm-current-set);
   /* Chart series: checked for contrast and lightness against each theme surface. */
   --color-chart: var(--sm-chart);
   --color-chart-neutral: var(--sm-chart-neutral);
