@@ -1,137 +1,123 @@
 import type { User } from 'firebase/auth'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useCollection } from '../hooks/useCollection.ts'
 import { useFoods } from '../hooks/useDiet.ts'
-import { signOut } from '../lib/auth.ts'
-import { getLanguage, storeLanguage, t, type Language } from '../lib/i18n.ts'
-import { LIMITS, saveProfile, type Profile, type Targets } from '../lib/profile.ts'
-import { storeTheme, type ThemeChoice } from '../lib/theme.ts'
-import { GoalRow } from './GoalRow.tsx'
-import { LanguagePicker } from './LanguagePicker.tsx'
-import { SourcesSheet } from './SourcesSheet.tsx'
-import { ThemePicker } from './ThemePicker.tsx'
+import { useNow } from '../hooks/useNow.ts'
+import { dateKey } from '../lib/dates.ts'
+import { formatWhole } from '../lib/foods.ts'
+import { t } from '../lib/i18n.ts'
+import { parseMealDay } from '../lib/meals.ts'
+import { formatGoal, type Profile } from '../lib/profile.ts'
+import { dietStreak, trainingStreak } from '../lib/week.ts'
+import { parseWorkout } from '../lib/workout.ts'
+import { GoalsScreen } from './GoalsScreen.tsx'
+import { SettingsScreen } from './SettingsScreen.tsx'
 import { MyFoods } from './diet/MyFoods.tsx'
+import { ChevronRightIcon, ForkIcon, GearIcon, TargetIcon } from './icons.tsx'
 
-type ProfileScreenProps = { user: User; profile: Profile }
+export type ProfilePage = 'home' | 'goals' | 'foods' | 'settings'
 
-// Offline the write waits for signal; Firestore already shows it locally, so it is never awaited.
-function save(uid: string, patch: Parameters<typeof saveProfile>[1]) {
-  saveProfile(uid, patch).catch((error: unknown) => console.error('Could not save profile', error))
+type ProfileScreenProps = {
+  user: User
+  profile: Profile
+  page: ProfilePage
+  onPageChange: (page: ProfilePage) => void
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Stat({ value, label }: { value: number | null; label: string }) {
   return (
-    <section className="flex flex-col gap-1.5">
-      <h2 className="text-sm font-semibold text-muted">{title}</h2>
-      {children}
-    </section>
+    <div className="flex flex-col items-center gap-1 rounded-2xl bg-surface px-2 py-3.5 text-center">
+      <p className="font-display text-4xl leading-none font-extrabold">{value ?? '–'}</p>
+      <p className="text-sm leading-tight text-muted">{label}</p>
+    </div>
   )
 }
 
-export function ProfileScreen({ user, profile }: ProfileScreenProps) {
+type MenuRowProps = { icon: ReactNode; title: string; note: string; onClick: () => void }
+
+function MenuRow({ icon, title, note, onClick }: MenuRowProps) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-18 items-center gap-3.5 border-b border-line px-4 text-left last:border-b-0">
+      {icon}
+      <span className="flex grow flex-col">
+        <span className="text-lg font-semibold">{title}</span>
+        <span className="text-sm text-muted">{note}</span>
+      </span>
+      <ChevronRightIcon className="size-5 shrink-0 text-muted" />
+    </button>
+  )
+}
+
+/** Who you are and how it is going; everything adjustable lives one step further in. */
+export function ProfileScreen({ user, profile, page, onPageChange }: ProfileScreenProps) {
   const uid = user.uid
   const { foods, loading } = useFoods(uid)
-  const [showFoods, setShowFoods] = useState(false)
-  const [showSources, setShowSources] = useState(false)
-  const saveTarget = (key: keyof Targets) => (value: number | null) => {
-    if (value !== null) save(uid, { targets: { [key]: value } })
+  const meals = useCollection(uid, 'meals', parseMealDay)
+  const workouts = useCollection(uid, 'workouts', parseWorkout)
+  const today = dateKey(useNow(60_000))
+  const goHome = () => onPageChange('home')
+
+  if (page === 'goals') return <GoalsScreen uid={uid} profile={profile} onBack={goHome} />
+  if (page === 'settings') return <SettingsScreen uid={uid} profile={profile} onBack={goHome} />
+  if (page === 'foods') {
+    return <MyFoods uid={uid} foods={foods} proteinOnly={profile.proteinOnly} backLabel={t('Profil')} onBack={goHome} />
   }
 
-  function changeTheme(theme: ThemeChoice) {
-    storeTheme(theme)
-    save(uid, { theme })
-  }
-
-  function changeLanguage(language: Language) {
-    storeLanguage(language)
-    save(uid, { language })
-  }
-
-  if (showFoods) {
-    return (
-      <MyFoods uid={uid} foods={foods} proteinOnly={profile.proteinOnly} backLabel={t('Profil')} onBack={() => setShowFoods(false)} />
-    )
-  }
-
-  const contentRow = 'flex min-h-14 w-full items-center justify-between gap-3 border-b border-line px-4 text-left last:border-b-0'
+  const { proteinOnly, targets, goalWeightKg } = profile
+  const goals = [
+    goalWeightKg !== null && `${formatGoal(goalWeightKg)} kg`,
+    !proteinOnly && `${formatWhole(targets.trainingKcal)} kcal`,
+    `${formatWhole(targets.protein)} g protein`,
+  ].filter((goal) => goal !== false)
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-display text-title leading-none font-extrabold">{t('Profil')}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-title leading-none font-extrabold">{t('Profil')}</h1>
+        <button
+          type="button"
+          onClick={() => onPageChange('settings')}
+          aria-label={t('Inställningar')}
+          className="flex size-11 items-center justify-center rounded-xl bg-surface"
+        >
+          <GearIcon />
+        </button>
+      </div>
 
-      <div className="flex items-center gap-3.5 rounded-2xl bg-surface px-4 py-3.5">
+      <div className="flex flex-col items-center gap-3 text-center">
         {user.photoURL ? (
-          <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="size-13 rounded-full object-cover" />
+          <img
+            src={user.photoURL}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="size-24 rounded-full object-cover ring-4 ring-plate-blue ring-offset-4 ring-offset-bg"
+          />
         ) : (
-          <div aria-hidden="true" className="flex size-13 items-center justify-center rounded-full bg-plate-blue">
-            <div className="size-4.5 rounded-full bg-surface" />
+          <div aria-hidden="true" className="flex size-24 items-center justify-center rounded-full bg-plate-blue">
+            <div className="size-8 rounded-full bg-bg" />
           </div>
         )}
-        <div className="flex flex-col">
-          <p className="text-lg font-semibold">{user.displayName ?? user.email}</p>
+        <div className="flex max-w-full flex-col">
+          <p className="font-display text-3xl font-bold break-words">{user.displayName ?? user.email}</p>
           <p className="text-sm text-muted">{t('Inloggad med Google')}</p>
         </div>
       </div>
 
-      <Section title={t('Mina mål')}>
-        <div className="rounded-2xl bg-surface">
-          <GoalRow
-            label={t('Målvikt')}
-            unit="kg"
-            value={profile.goalWeightKg}
-            limits={LIMITS.weight}
-            optional
-            onSave={(goalWeightKg) => save(uid, { goalWeightKg })}
-          />
-          <GoalRow label={t('Kalorier, träningsdag')} unit="kcal" value={profile.targets.trainingKcal} limits={LIMITS.kcal} onSave={saveTarget('trainingKcal')} />
-          <GoalRow label={t('Kalorier, vilodag')} unit="kcal" value={profile.targets.restKcal} limits={LIMITS.kcal} onSave={saveTarget('restKcal')} />
-          <GoalRow label={t('Protein per dag')} unit="g" value={profile.targets.protein} limits={LIMITS.protein} onSave={saveTarget('protein')} />
-          <GoalRow label={t('Kolhydrater per dag')} unit="g" value={profile.targets.carbs} limits={LIMITS.carbs} onSave={saveTarget('carbs')} />
-          <GoalRow label={t('Fett per dag')} unit="g" value={profile.targets.fat} limits={LIMITS.fat} onSave={saveTarget('fat')} />
-          <div className="flex min-h-14 items-center justify-between px-4">
-            <span id="protein-only">{t('Räkna bara protein')}</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={profile.proteinOnly}
-              aria-labelledby="protein-only"
-              onClick={() => save(uid, { proteinOnly: !profile.proteinOnly })}
-              className={`flex h-8 w-13 rounded-full p-0.75 ${profile.proteinOnly ? 'justify-end bg-plate-blue' : 'justify-start bg-muted'}`}
-            >
-              <span className="size-6.5 rounded-full bg-white" />
-            </button>
-          </div>
-        </div>
-      </Section>
+      <div className="grid grid-cols-3 gap-2.5">
+        <Stat value={workouts.loading ? null : workouts.items.filter((w) => w.finishedAt !== null).length} label={t('Pass totalt')} />
+        <Stat value={workouts.loading ? null : trainingStreak(workouts.items, today)} label={t('Träningsveckor i rad')} />
+        <Stat value={meals.loading ? null : dietStreak(meals.items, today)} label={t('Kostdagar i rad')} />
+      </div>
 
-      <Section title={t('Utseende')}>
-        <ThemePicker value={profile.theme} onChange={changeTheme} />
-      </Section>
-
-      <Section title={t('Språk')}>
-        <LanguagePicker value={getLanguage()} onChange={changeLanguage} />
-      </Section>
-
-      <Section title={t('Mitt innehåll')}>
-        <div className="rounded-2xl bg-surface">
-          <button type="button" onClick={() => setShowFoods(true)} className={contentRow}>
-            {t('Mina livsmedel')}
-            {!loading && <span className="text-muted">{t(foods.length === 1 ? '{n} sparat' : '{n} sparade', { n: foods.length })}</span>}
-          </button>
-          <button type="button" onClick={() => setShowSources(true)} className={contentRow}>
-            {t('Källor för näringsdata')}
-          </button>
-        </div>
-      </Section>
-
-      <button
-        type="button"
-        onClick={() => void signOut()}
-        className="h-12 rounded-2xl bg-surface text-base font-semibold text-plate-red"
-      >
-        {t('Logga ut')}
-      </button>
-
-      {showSources && <SourcesSheet onClose={() => setShowSources(false)} />}
+      <div className="flex flex-col rounded-2xl bg-surface">
+        <MenuRow icon={<TargetIcon />} title={t('Mina mål')} note={goals.join(', ')} onClick={() => onPageChange('goals')} />
+        <MenuRow
+          icon={<ForkIcon />}
+          title={t('Mina livsmedel')}
+          note={loading ? '–' : t(foods.length === 1 ? '{n} sparat' : '{n} sparade', { n: foods.length })}
+          onClick={() => onPageChange('foods')}
+        />
+      </div>
     </div>
   )
 }

@@ -92,7 +92,10 @@ export function profileDoc(uid: string): DocumentReference {
   return doc(db, 'users', uid)
 }
 
-/** Merges, so saving one goal never overwrites the others (nested targets included). */
-export async function saveProfile(uid: string, patch: Partial<Profile> | { targets: Partial<Targets> }): Promise<void> {
-  await setDoc(profileDoc(uid), patch, { merge: true })
+/**
+ * Merges, so saving one goal never overwrites the others (nested targets included). Offline the write
+ * waits for signal; Firestore already shows it locally, so it is never awaited.
+ */
+export function saveProfile(uid: string, patch: Partial<Profile> | { targets: Partial<Targets> }): void {
+  setDoc(profileDoc(uid), patch, { merge: true }).catch((error: unknown) => console.error('Could not save profile', error))
 }
