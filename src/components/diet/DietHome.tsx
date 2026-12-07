@@ -4,7 +4,7 @@ import { formatWhole, sum, type Nutrients } from '../../lib/foods.ts'
 import { MEALS, entryNutrients, formatAmount, recentItems, type Meal, type MealEntry } from '../../lib/meals.ts'
 import type { Profile } from '../../lib/profile.ts'
 import type { Recipe } from '../../lib/recipes.ts'
-import { ChevronLeftIcon, ChevronRightIcon } from '../icons.tsx'
+import { BarcodeIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons.tsx'
 import { linkButton, primaryButton, secondaryButton } from '../training/ui.tsx'
 import { DayCard } from './DayCard.tsx'
 
@@ -18,6 +18,7 @@ type DietHomeProps = {
   onToggleTrainingDay: () => void
   /** Null lets the clock decide the meal. */
   onAdd: (meal: Meal | null) => void
+  onScan: () => void
   onAddAgain: (entry: MealEntry) => void
   onEditEntry: (entry: MealEntry) => void
   /** Copies the day before: one meal, or all of it with null. */
@@ -36,6 +37,7 @@ export function DietHome({
   onDateChange,
   onToggleTrainingDay,
   onAdd,
+  onScan,
   onAddAgain,
   onEditEntry,
   onCopyDayBefore,
@@ -100,9 +102,19 @@ export function DietHome({
         proteinOnly={proteinOnly}
       />
 
-      <button type="button" onClick={() => onAdd(null)} className={primaryButton}>
-        Lägg till mat
-      </button>
+      <div className="grid grid-cols-3 gap-2.5">
+        <button type="button" onClick={onScan} className={`${primaryButton} col-span-2 gap-2.5`}>
+          <BarcodeIcon />
+          Scanna
+        </button>
+        <button
+          type="button"
+          onClick={() => onAdd(null)}
+          className="h-14 rounded-2xl border-2 border-ink bg-surface leading-tight font-semibold"
+        >
+          Utan streckkod
+        </button>
+      </div>
 
       {recent.length > 0 && (
         <section className="flex flex-col gap-2">

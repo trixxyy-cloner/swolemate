@@ -3,7 +3,7 @@ import { useCollection } from '../../hooks/useCollection.ts'
 import { useDiet } from '../../hooks/useDiet.ts'
 import { useNow } from '../../hooks/useNow.ts'
 import { addDays, dateKey } from '../../lib/dates.ts'
-import { deleteEntry, saveEntries, saveFavourite, saveTrainingDay } from '../../lib/dietStore.ts'
+import { deleteEntry, saveEntries, saveFavourite, saveFood, saveTrainingDay } from '../../lib/dietStore.ts'
 import type { Food } from '../../lib/foods.ts'
 import {
   DEFAULT_AMOUNT,
@@ -27,6 +27,7 @@ import { FoodPicker } from './FoodPicker.tsx'
 import { LogSheet } from './LogSheet.tsx'
 import { MyFoods } from './MyFoods.tsx'
 import { RecipeEditor } from './RecipeEditor.tsx'
+import { ScanScreen } from './ScanScreen.tsx'
 
 type View = { kind: 'home' } | { kind: 'recipe'; recipe: Recipe } | { kind: 'foods' }
 
@@ -51,6 +52,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
   // Null follows today, also past midnight.
   const [chosenDate, setChosenDate] = useState<string | null>(null)
   const [pickingFor, setPickingFor] = useState<Meal | null>(null)
+  const [scanningFor, setScanningFor] = useState<Meal | null>(null)
   const [logging, setLogging] = useState<Logging | null>(null)
 
   const { proteinOnly } = profile
@@ -71,7 +73,14 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
     setLogging({ item, food, amount: entry.amount, meal: mealAt(Date.now()), date, entry: null })
   }
 
-  function log({ item, entry, date: logDate }: Logging, amount: number, meal: Meal) {
+  function logNew(item: LogItem, food: Food | null, meal: Meal) {
+    const last = recentItems(diet.days, Infinity).find((e) => e.refId === item.refId)
+    setLogging({ item, food, amount: last?.amount ?? DEFAULT_AMOUNT[item.kind], meal, date, entry: null })
+  }
+
+  function log({ item, food, entry, date: logDate }: Logging, amount: number, meal: Meal) {
+    // A scanned product is kept once it is eaten, so next time it is found without a connection.
+    if (food?.source === 'off' && !findFood(food.id)) saveFood(uid, food)
     saveEntries(uid, logDate, [
       {
         id: entry?.id ?? newId(uid, 'meals'),
@@ -121,6 +130,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
         onDateChange={(next) => setChosenDate(next === today ? null : next)}
         onToggleTrainingDay={() => saveTrainingDay(uid, date, !trainingDay)}
         onAdd={(meal) => setPickingFor(meal ?? mealAt(Date.now()))}
+        onScan={() => setScanningFor(mealAt(Date.now()))}
         onAddAgain={addAgain}
         onEditEntry={(entry) =>
           setLogging({ item: entry, food: findFood(entry.refId), amount: entry.amount, meal: entry.meal, date, entry })
@@ -139,9 +149,23 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
           recipes={diet.recipes}
           proteinOnly={proteinOnly}
           onClose={() => setPickingFor(null)}
-          onPick={({ item, food }) => {
-            const last = recentItems(diet.days, Infinity).find((e) => e.refId === item.refId)
-            setLogging({ item, food, amount: last?.amount ?? DEFAULT_AMOUNT[item.kind], meal: pickingFor, date, entry: null })
+          onPick={({ item, food }) => logNew(item, food, pickingFor)}
+          onScan={() => {
+            setScanningFor(pickingFor)
+            setPickingFor(null)
+          }}
+        />
+      )}
+
+      {scanningFor && (
+        <ScanScreen
+          uid={uid}
+          foods={diet.foods}
+          proteinOnly={proteinOnly}
+          onClose={() => setScanningFor(null)}
+          onFound={(food) => {
+            logNew(foodItem(food), food, scanningFor)
+            setScanningFor(null)
           }}
         />
       )}
@@ -152,6 +176,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
           initialAmount={logging.amount}
           initialMeal={logging.meal}
           proteinOnly={proteinOnly}
+          food={logging.food}
           favourite={favouriteOf(logging.food)}
           onSave={(amount, meal) => log(logging, amount, meal)}
           onDelete={

@@ -1,15 +1,24 @@
 import { useId, useState, type FormEvent } from 'react'
+import type { Product } from '../../lib/barcode.ts'
 import { saveFood } from '../../lib/dietStore.ts'
 import { readFoodForm, type Food, type FoodFormValues } from '../../lib/foods.ts'
 import { formatGoal } from '../../lib/profile.ts'
 import { newId } from '../../lib/store.ts'
 import { primaryButton, secondaryButton } from '../training/ui.tsx'
 
+export type FoodDraft = {
+  name?: string
+  per100?: Product['per100']
+  packageGrams?: number | null
+  barcode?: string
+}
+
 type FoodFormProps = {
   uid: string
   /** The food being changed, or null for a new one. */
   food: Food | null
-  initialName?: string
+  /** What is already known about a new food, from the search or the barcode. */
+  draft?: FoodDraft
   proteinOnly: boolean
   onSaved: (food: Food) => void
   onCancel: () => void
@@ -22,15 +31,18 @@ const FIELDS = [
   { key: 'fat', label: 'Fett', unit: 'g' },
 ] as const
 
-export function FoodForm({ uid, food, initialName = '', proteinOnly, onSaved, onCancel }: FoodFormProps) {
+export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: FoodFormProps) {
   const id = useId()
-  const [values, setValues] = useState<FoodFormValues>(() => ({
-    name: food?.name ?? initialName.trim(),
-    kcal: formatGoal(food?.per100.kcal ?? null),
-    protein: formatGoal(food?.per100.protein ?? null),
-    carbs: formatGoal(food?.per100.carbs ?? null),
-    fat: formatGoal(food?.per100.fat ?? null),
-  }))
+  const [values, setValues] = useState<FoodFormValues>(() => {
+    const known = food?.per100 ?? draft?.per100
+    return {
+      name: food?.name ?? draft?.name?.trim() ?? '',
+      kcal: formatGoal(known?.kcal ?? null),
+      protein: formatGoal(known?.protein ?? null),
+      carbs: formatGoal(known?.carbs ?? null),
+      fat: formatGoal(known?.fat ?? null),
+    }
+  })
   const [error, setError] = useState<string | null>(null)
 
   function change(key: keyof FoodFormValues, value: string) {
@@ -49,9 +61,11 @@ export function FoodForm({ uid, food, initialName = '', proteinOnly, onSaved, on
       id: food?.id ?? newId(uid, 'foods'),
       name: result.name,
       per100: result.per100,
-      source: 'custom',
+      source: food?.source ?? (draft?.per100 ? 'off' : 'custom'),
       favourite: food?.favourite ?? false,
       createdAt: food?.createdAt ?? Date.now(),
+      barcode: food?.barcode ?? draft?.barcode ?? null,
+      packageGrams: food?.packageGrams ?? draft?.packageGrams ?? null,
     }
     saveFood(uid, saved)
     onSaved(saved)

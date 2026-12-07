@@ -1,10 +1,11 @@
+import { readBarcode, type Product } from './barcode.ts'
 import { parseGoalInput } from './profile.ts'
 import { isRecord } from './templates.ts'
 
 export type Nutrients = { kcal: number; protein: number; carbs: number; fat: number }
 
-/** slv: from Livsmedelsverket's database. custom: typed in by the person. */
-export type FoodSource = 'slv' | 'custom'
+/** slv: from Livsmedelsverket's database. off: scanned, from Open Food Facts. custom: typed in by the person. */
+export type FoodSource = 'slv' | 'off' | 'custom'
 
 export type Food = {
   id: string
@@ -13,6 +14,9 @@ export type Food = {
   source: FoodSource
   favourite: boolean
   createdAt: number
+  barcode: string | null
+  /** The whole package, for logging all of it with one tap. */
+  packageGrams: number | null
 }
 
 export type FoodDatabase = { version: string; foods: Food[] }
@@ -49,9 +53,28 @@ export function parseFood(id: string, data: unknown): Food | null {
     id,
     name,
     per100,
-    source: data.source === 'slv' ? 'slv' : 'custom',
+    source: data.source === 'slv' || data.source === 'off' ? data.source : 'custom',
     favourite: data.favourite === true,
     createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,
+    barcode: typeof data.barcode === 'string' ? readBarcode(data.barcode) : null,
+    packageGrams: typeof data.packageGrams === 'number' && data.packageGrams > 0 ? data.packageGrams : null,
+  }
+}
+
+/** A scanned product as a food, or null when something is missing and the person has to fill it in. */
+export function foodFromProduct(code: string, product: Product, now: number): Food | null {
+  const per100 = parseNutrients(product.per100)
+  if (product.name === '' || per100 === null) return null
+  return {
+    // Made from the code, so the same product scanned on two phones is one food.
+    id: `off-${code}`,
+    name: product.name,
+    per100,
+    source: 'off',
+    favourite: false,
+    createdAt: now,
+    barcode: code,
+    packageGrams: product.packageGrams,
   }
 }
 

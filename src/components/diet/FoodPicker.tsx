@@ -4,7 +4,7 @@ import { formatWhole, searchFoods, type Food } from '../../lib/foods.ts'
 import { foodItem, recipeItem, type LogItem } from '../../lib/meals.ts'
 import { formatGoal } from '../../lib/profile.ts'
 import type { Recipe } from '../../lib/recipes.ts'
-import { CloseIcon, StarIcon } from '../icons.tsx'
+import { BarcodeIcon, CloseIcon, StarIcon } from '../icons.tsx'
 import { secondaryButton } from '../training/ui.tsx'
 import { FoodForm } from './FoodForm.tsx'
 
@@ -19,6 +19,7 @@ type FoodPickerProps = {
   recipes: Recipe[]
   proteinOnly: boolean
   onPick: (picked: Picked) => void
+  onScan: () => void
   onClose: () => void
 }
 
@@ -60,7 +61,7 @@ function ResultList({ title, results, proteinOnly, onPick }: ResultListProps) {
 }
 
 /** Full-screen search among own foods, recipes and Livsmedelsverket's database, or make your own. */
-export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, onClose }: FoodPickerProps) {
+export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, onScan, onClose }: FoodPickerProps) {
   const { database, failed, retry } = useFoodDatabase()
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
@@ -104,7 +105,7 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
           <FoodForm
             uid={uid}
             food={null}
-            initialName={query}
+            draft={{ name: query }}
             proteinOnly={proteinOnly}
             onSaved={(food) => {
               setCreating(false)
@@ -123,6 +124,11 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
               autoFocus
               className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
             />
+
+            <button type="button" onClick={onScan} className={`${secondaryButton} gap-2`}>
+              <BarcodeIcon className="size-5" />
+              Scanna streckkod
+            </button>
 
             <ResultList title="Mina recept" results={mine.recipes} proteinOnly={proteinOnly} onPick={onPick} />
             <ResultList title="Mina livsmedel" results={mine.foods} proteinOnly={proteinOnly} onPick={onPick} />

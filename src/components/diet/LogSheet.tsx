@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react'
-import { formatWhole } from '../../lib/foods.ts'
+import { formatWhole, type Food } from '../../lib/foods.ts'
 import { AMOUNT_LIMITS, AMOUNT_STEP, MEALS, itemNutrients, type LogItem, type Meal } from '../../lib/meals.ts'
 import { formatGoal, parseGoalInput } from '../../lib/profile.ts'
 import { clamp } from '../../lib/templates.ts'
@@ -11,6 +11,8 @@ type LogSheetProps = {
   initialAmount: number
   initialMeal: Meal
   proteinOnly: boolean
+  /** The food itself, when at hand: its package size and where its data comes from. */
+  food: Food | null
   /** Null hides the star: recipes, and foods that are not at hand. */
   favourite: { on: boolean; toggle: () => void } | null
   onSave: (amount: number, meal: Meal) => void
@@ -20,7 +22,7 @@ type LogSheetProps = {
 }
 
 /** How much, and for which meal. */
-export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, favourite, onSave, onDelete, onClose }: LogSheetProps) {
+export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, favourite, onSave, onDelete, onClose }: LogSheetProps) {
   const id = useId()
   const [text, setText] = useState(formatGoal(initialAmount))
   const [meal, setMeal] = useState(initialMeal)
@@ -85,6 +87,19 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, favour
           </p>
         </div>
 
+        {food?.packageGrams && (
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: '100 g', grams: 100 },
+              { label: `Hela, ${formatGoal(food.packageGrams)} g`, grams: food.packageGrams },
+            ].map(({ label, grams }) => (
+              <button key={label} type="button" onClick={() => setText(formatGoal(grams))} className="h-11 rounded-xl bg-line font-semibold">
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div role="group" aria-label="Måltid" className="grid grid-cols-2 gap-2">
           {MEALS.map((m) => (
             <button
@@ -113,6 +128,15 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, favour
           <button type="button" onClick={onDelete} className={`${secondaryButton} text-plate-red`}>
             Ta bort
           </button>
+        )}
+        {food?.source === 'off' && (
+          <p className="text-center text-sm text-muted">
+            Per 100 g: {formatWhole(food.per100.kcal)} kcal, {formatGoal(food.per100.protein)} g protein. Sparas i Mina livsmedel. Data från{' '}
+            <a href="https://openfoodfacts.org" target="_blank" rel="noreferrer" className="text-link underline">
+              Open Food Facts
+            </a>
+            .
+          </p>
         )}
       </form>
     </Sheet>
