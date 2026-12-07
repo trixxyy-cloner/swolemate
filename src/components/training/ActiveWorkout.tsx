@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNow } from '../../hooks/useNow.ts'
 import { useRestTimer } from '../../hooks/useRestTimer.ts'
+import { useWakeLock } from '../../hooks/useWakeLock.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
 import { t } from '../../lib/i18n.ts'
 import { deleteWorkout, saveWorkout } from '../../lib/trainingStore.ts'
@@ -67,6 +68,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
   const [panel, setPanel] = useState<'none' | 'exercises' | 'finish' | 'picker'>('none')
   const rest = useRestTimer(initial.id)
   const now = useNow(30_000)
+  useWakeLock()
 
   const { workout, index } = session
   const current = workout.exercises[index]

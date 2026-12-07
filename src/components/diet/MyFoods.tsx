@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
+import { useScreenScroll } from '../../hooks/useScreenScroll.ts'
 import { deleteFood, saveFavourite } from '../../lib/dietStore.ts'
 import { formatWhole, type Food } from '../../lib/foods.ts'
 import { t } from '../../lib/i18n.ts'
@@ -13,13 +15,15 @@ type MyFoodsProps = { uid: string; foods: Food[]; proteinOnly: boolean; backLabe
 export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsProps) {
   const [editing, setEditing] = useState<Food | 'new' | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const close = () => {
+    setConfirmDelete(false)
+    setEditing(null)
+  }
+  useBack(close, editing !== null)
+  useScreenScroll(editing ? 'food' : 'home')
 
   if (editing) {
     const food = editing === 'new' ? null : editing
-    const close = () => {
-      setConfirmDelete(false)
-      setEditing(null)
-    }
     return (
       <div className="flex flex-col gap-4">
         <ScreenHeader title={t('Mina livsmedel')} onBack={close} />

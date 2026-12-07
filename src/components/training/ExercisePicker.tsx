@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
 import { MUSCLES, searchExercises, type Exercise, type Muscle } from '../../lib/exercises.ts'
 import { locale, t } from '../../lib/i18n.ts'
 import { CloseIcon } from '../icons.tsx'
@@ -16,6 +17,8 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
   const [query, setQuery] = useState('')
   const [muscle, setMuscle] = useState<Muscle | null>(null)
   const [creating, setCreating] = useState(false)
+  useBack(onClose)
+  useBack(() => setCreating(false), creating)
   const results = useMemo(() => searchExercises(exercises, query, muscle), [exercises, query, muscle])
 
   const chip = (active: boolean) =>

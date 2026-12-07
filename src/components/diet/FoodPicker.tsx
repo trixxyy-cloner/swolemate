@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
 import { useFoodDatabase } from '../../hooks/useFoodDatabase.ts'
 import { formatWhole, searchFoods, type Food } from '../../lib/foods.ts'
 import { t } from '../../lib/i18n.ts'
@@ -67,6 +68,8 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const searching = query.trim() !== ''
+  useBack(onClose)
+  useBack(() => setCreating(false), creating)
 
   const mine = useMemo(() => {
     const matches = <T extends { name: string }>(list: T[]) => (searching ? searchFoods(list, query) : list)

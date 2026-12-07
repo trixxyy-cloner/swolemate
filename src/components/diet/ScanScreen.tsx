@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
 import { isStoreCode, lookupProduct, readBarcode, type Product } from '../../lib/barcode.ts'
 import { foodFromProduct, type Food } from '../../lib/foods.ts'
 import { t } from '../../lib/i18n.ts'
@@ -30,6 +31,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
   const [typed, setTyped] = useState('')
   const [typedWrong, setTypedWrong] = useState(false)
   const lookup = useRef<AbortController | null>(null)
+  useBack(onClose)
 
   useEffect(() => () => lookup.current?.abort(), [])
 

@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useBack } from '../../hooks/useBack.ts'
 import { useCollection } from '../../hooks/useCollection.ts'
 import { useDiet } from '../../hooks/useDiet.ts'
 import { useNow } from '../../hooks/useNow.ts'
+import { useScreenScroll } from '../../hooks/useScreenScroll.ts'
 import { addDays, dateKey } from '../../lib/dates.ts'
 import { deleteEntry, saveEntries, saveFavourite, saveFood, saveTrainingDay } from '../../lib/dietStore.ts'
 import type { Food } from '../../lib/foods.ts'
@@ -56,6 +58,10 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
   const [scanningFor, setScanningFor] = useState<Meal | null>(null)
   const [logging, setLogging] = useState<Logging | null>(null)
 
+  const home = () => setView({ kind: 'home' })
+  useBack(home, view.kind !== 'home')
+  useScreenScroll(view.kind)
+
   const { proteinOnly } = profile
   const date = chosenDate ?? today
   const day = diet.days.find((d) => d.date === date)
@@ -63,7 +69,6 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
 
   if (diet.loading || workouts.loading) return <Loader />
 
-  const home = () => setView({ kind: 'home' })
   const findFood = (id: string) => diet.foods.find((f) => f.id === id) ?? null
 
   function addAgain(entry: MealEntry) {
