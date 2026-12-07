@@ -6,7 +6,7 @@ import { InstallPopup } from './components/InstallPopup.tsx'
 import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
 import { OpenInBrowser } from './components/OpenInBrowser.tsx'
-import { ProfileScreen } from './components/ProfileScreen.tsx'
+import { ProfileScreen, type ProfilePage } from './components/ProfileScreen.tsx'
 import { OverviewTab } from './components/overview/OverviewTab.tsx'
 import { TrainingTab } from './components/training/TrainingTab.tsx'
 import { useAuth } from './hooks/useAuth.ts'
@@ -52,6 +52,8 @@ function SignedOut({ error }: { error: string | null }) {
 function SignedIn({ user }: { user: User }) {
   const profile = useProfile(user.uid)
   const [tab, setTab] = useState<Tab>('traning')
+  // Kept here, so switching language (which rebuilds the screens) does not leave the settings.
+  const [profilePage, setProfilePage] = useState<ProfilePage>('home')
   // A running workout takes the whole screen; the menu would only invite mis-taps.
   const [immersive, setImmersive] = useState(false)
   const language = profile.language ?? readStoredLanguage()
@@ -61,15 +63,20 @@ function SignedIn({ user }: { user: User }) {
   useEffect(() => storeTheme(profile.theme), [profile.theme])
   useEffect(() => storeLanguage(language), [language])
 
+  function changeTab(next: Tab) {
+    setTab(next)
+    setProfilePage('home')
+  }
+
   return (
     <Fragment key={language}>
       <main className="mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
         {tab === 'traning' && <TrainingTab uid={user.uid} onImmersiveChange={setImmersive} />}
         {tab === 'kost' && <DietTab uid={user.uid} profile={profile} />}
         {tab === 'oversikt' && <OverviewTab uid={user.uid} profile={profile} />}
-        {tab === 'profil' && <ProfileScreen user={user} profile={profile} />}
+        {tab === 'profil' && <ProfileScreen user={user} profile={profile} page={profilePage} onPageChange={setProfilePage} />}
       </main>
-      {!(immersive && tab === 'traning') && <BottomNav tab={tab} onTabChange={setTab} />}
+      {!(immersive && tab === 'traning') && <BottomNav tab={tab} onTabChange={changeTab} />}
       <InstallPopup />
     </Fragment>
   )
