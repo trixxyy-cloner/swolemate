@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { formatWhole, type Food } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { AMOUNT_LIMITS, AMOUNT_STEP, MEALS, itemNutrients, type LogItem, type Meal } from '../../lib/meals.ts'
 import { formatGoal, parseGoalInput } from '../../lib/profile.ts'
 import { clamp } from '../../lib/templates.ts'
@@ -46,10 +47,10 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
       <form onSubmit={submit} className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 rounded-2xl bg-surface p-3">
           <label htmlFor={`${id}-amount`} className="text-center text-sm text-muted">
-            {item.kind === 'food' ? 'Gram' : 'Portioner'}
+            {item.kind === 'food' ? t('Gram') : t('Portioner')}
           </label>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => step(-1)} aria-label="Minska mängden" className={stepButton}>
+            <button type="button" onClick={() => step(-1)} aria-label={t('Minska mängden')} className={stepButton}>
               −
             </button>
             <input
@@ -64,14 +65,14 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
               aria-describedby={`${id}-result`}
               className="h-14 w-full min-w-0 rounded-xl bg-bg text-center font-display text-4xl font-extrabold outline-none focus:ring-2 focus:ring-plate-blue"
             />
-            <button type="button" onClick={() => step(1)} aria-label="Öka mängden" className={stepButton}>
+            <button type="button" onClick={() => step(1)} aria-label={t('Öka mängden')} className={stepButton}>
               +
             </button>
           </div>
           <p id={`${id}-result`} className="text-center">
             {amount === null ? (
               <span className="font-semibold text-plate-red">
-                Mellan {formatGoal(limits[0])} och {limits[1]}
+                {t('Mellan {min} och {max} {unit}', { min: formatGoal(limits[0]), max: limits[1], unit: '' })}
               </span>
             ) : proteinOnly ? (
               <span className="font-semibold">{formatWhole(nutrients.protein)} g protein</span>
@@ -79,8 +80,11 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
               <>
                 <span className="font-semibold">{formatWhole(nutrients.kcal)} kcal</span>
                 <span className="block text-sm text-muted">
-                  {formatWhole(nutrients.protein)} g protein, {formatWhole(nutrients.carbs)} g kolhydrater,{' '}
-                  {formatWhole(nutrients.fat)} g fett
+                  {t('{protein} g protein, {carbs} g kolhydrater, {fat} g fett', {
+                    protein: formatWhole(nutrients.protein),
+                    carbs: formatWhole(nutrients.carbs),
+                    fat: formatWhole(nutrients.fat),
+                  })}
                 </span>
               </>
             )}
@@ -91,7 +95,7 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
           <div className="grid grid-cols-2 gap-2">
             {[
               { label: '100 g', grams: 100 },
-              { label: `Hela, ${formatGoal(food.packageGrams)} g`, grams: food.packageGrams },
+              { label: t('Hela, {grams} g', { grams: formatGoal(food.packageGrams) }), grams: food.packageGrams },
             ].map(({ label, grams }) => (
               <button key={label} type="button" onClick={() => setText(formatGoal(grams))} className="h-11 rounded-xl bg-line font-semibold">
                 {label}
@@ -100,7 +104,7 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
           </div>
         )}
 
-        <div role="group" aria-label="Måltid" className="grid grid-cols-2 gap-2">
+        <div role="group" aria-label={t('Måltid')} className="grid grid-cols-2 gap-2">
           {MEALS.map((m) => (
             <button
               key={m.id}
@@ -109,7 +113,7 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
               aria-pressed={meal === m.id}
               className={`h-11 rounded-xl font-semibold ${meal === m.id ? 'bg-ink text-bg' : 'bg-surface'}`}
             >
-              {m.label}
+              {t(m.label)}
             </button>
           ))}
         </div>
@@ -117,21 +121,24 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
         {favourite && (
           <button type="button" onClick={favourite.toggle} aria-pressed={favourite.on} className={`${secondaryButton} gap-2`}>
             <StarIcon filled={favourite.on} className={`size-5 ${favourite.on ? 'text-plate-yellow' : ''}`} />
-            Favorit
+            {t('Favorit')}
           </button>
         )}
 
         <button type="submit" disabled={amount === null} className={primaryButton}>
-          {onDelete ? 'Spara' : 'Lägg till'}
+          {onDelete ? t('Spara') : t('Lägg till')}
         </button>
         {onDelete && (
           <button type="button" onClick={onDelete} className={`${secondaryButton} text-plate-red`}>
-            Ta bort
+            {t('Ta bort')}
           </button>
         )}
         {food?.source === 'off' && (
           <p className="text-center text-sm text-muted">
-            Per 100 g: {formatWhole(food.per100.kcal)} kcal, {formatGoal(food.per100.protein)} g protein. Sparas i Mina livsmedel. Data från{' '}
+            {t('Per 100 g: {kcal} kcal, {protein} g protein. Sparas i Mina livsmedel. Data från', {
+              kcal: formatWhole(food.per100.kcal),
+              protein: formatGoal(food.per100.protein),
+            })}{' '}
             <a href="https://openfoodfacts.org" target="_blank" rel="noreferrer" className="text-link underline">
               Open Food Facts
             </a>

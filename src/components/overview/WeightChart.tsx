@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatDecimal, type TrendPoint } from '../../lib/body.ts'
 import { keyToTime, shortDate } from '../../lib/dates.ts'
+import { decimal, t } from '../../lib/i18n.ts'
 import { chartAxis } from '../../lib/progress.ts'
 
 const WIDTH = 320
@@ -41,17 +42,22 @@ export function WeightChart({ points, from, to }: { points: TrendPoint[]; from: 
         {active ? (
           <>
             {shortDate(keyToTime(active.date))}:{' '}
-            <span className="font-semibold text-ink">{formatDecimal(active.weight)} kg</span>, trend {formatDecimal(active.average)} kg
+            <span className="font-semibold text-ink">{formatDecimal(active.weight)} kg</span>
+            {t(', trend {kg} kg', { kg: formatDecimal(active.average) })}
           </>
         ) : (
-          'Prickar är vägningar, linjen är trenden'
+          t('Prickar är vägningar, linjen är trenden')
         )}
       </p>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label={
-          first && last ? `Vikttrend från ${formatDecimal(first.average)} till ${formatDecimal(last.average)} kg på ${points.length} vägningar` : undefined
+          first && last ? t('Vikttrend från {from} till {to} kg på {n} vägningar', {
+                from: formatDecimal(first.average),
+                to: formatDecimal(last.average),
+                n: points.length,
+              }) : undefined
         }
         tabIndex={0}
         onKeyDown={onKey}
@@ -68,7 +74,7 @@ export function WeightChart({ points, from, to }: { points: TrendPoint[]; from: 
           <g key={tick}>
             <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(tick)} y2={y(tick)} className="stroke-line" strokeWidth={1} />
             <text x={PAD.left - 6} y={y(tick)} textAnchor="end" dominantBaseline="middle" className="fill-muted text-xs">
-              {String(tick).replace('.', ',')}
+              {decimal(tick)}
             </text>
           </g>
         ))}

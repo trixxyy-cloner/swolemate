@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { MUSCLES, searchExercises, type Exercise, type Muscle } from '../../lib/exercises.ts'
+import { locale, t } from '../../lib/i18n.ts'
 import { CloseIcon } from '../icons.tsx'
 import { CustomExerciseForm } from './CustomExerciseForm.tsx'
 
@@ -24,11 +25,11 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
     <div className="fixed inset-0 z-30 overflow-y-auto bg-bg">
       <div className="mx-auto flex max-w-md flex-col gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-10">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-3xl font-extrabold">{creating ? 'Egen övning' : 'Välj övning'}</h1>
+          <h1 className="font-display text-3xl font-extrabold">{creating ? t('Egen övning') : t('Välj övning')}</h1>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Stäng"
+            aria-label={t('Stäng')}
             className="flex size-11 items-center justify-center rounded-full bg-surface"
           >
             <CloseIcon />
@@ -48,18 +49,18 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Sök övning"
-              aria-label="Sök övning"
+              placeholder={t('Sök övning')}
+              aria-label={t('Sök övning')}
               autoFocus
               className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
             />
             <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
               <button type="button" onClick={() => setMuscle(null)} aria-pressed={muscle === null} className={chip(muscle === null)}>
-                Alla
+                {t('Alla')}
               </button>
               {MUSCLES.map((m) => (
                 <button key={m} type="button" onClick={() => setMuscle(m)} aria-pressed={muscle === m} className={chip(muscle === m)}>
-                  {m}
+                  {t(m)}
                 </button>
               ))}
             </div>
@@ -74,17 +75,17 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
                   >
                     <span className="font-semibold">{exercise.name}</span>
                     <span className="text-sm text-muted">
-                      {exercise.muscle}, {exercise.equipment.toLocaleLowerCase('sv')}
-                      {exercise.custom && ', egen'}
+                      {t(exercise.muscle)}, {t(exercise.equipment).toLocaleLowerCase(locale())}
+                      {exercise.custom && t(', egen')}
                     </span>
                   </button>
                 </li>
               ))}
-              {results.length === 0 && <li className="px-4 py-4 text-muted">Ingen övning heter så.</li>}
+              {results.length === 0 && <li className="px-4 py-4 text-muted">{t('Ingen övning heter så.')}</li>}
             </ul>
 
             <button type="button" onClick={() => setCreating(true)} className="h-12 rounded-2xl bg-surface font-semibold text-link">
-              Skapa egen övning
+              {t('Skapa egen övning')}
             </button>
           </>
         )}

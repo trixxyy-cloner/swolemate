@@ -1,4 +1,5 @@
 import type { ExerciseKind } from './exercises.ts'
+import { t } from './i18n.ts'
 import { normalizeGroups, toggleSupersetWithNext } from './supersets.ts'
 
 export type TemplateExercise = { exerciseId: string; sets: number; reps: number; supersetGroup: number | null }
@@ -51,7 +52,7 @@ export function parseTemplate(id: string, data: unknown): Template | null {
   const exercises = Array.isArray(data.exercises) ? data.exercises.map(parseTemplateExercise) : []
   return {
     id,
-    name: name || 'Namnlöst schema',
+    name: name || t('Namnlöst schema'),
     restSeconds: intIn(data.restSeconds, REST_LIMITS, DEFAULT_REST),
     exercises: normalizeGroups(exercises.filter((e) => e !== null)),
     createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,
@@ -59,14 +60,14 @@ export function parseTemplate(id: string, data: unknown): Template | null {
 }
 
 export function newTemplate(id: string, now: number): Template {
-  return { id, name: 'Nytt schema', restSeconds: DEFAULT_REST, exercises: [], createdAt: now }
+  return { id, name: t('Nytt schema'), restSeconds: DEFAULT_REST, exercises: [], createdAt: now }
 }
 
 export function copyTemplate(template: Template, id: string, now: number): Template {
   return {
     ...template,
     id,
-    name: `${template.name} (kopia)`,
+    name: t('{name} (kopia)', { name: template.name }),
     createdAt: now,
     exercises: template.exercises.map((e) => ({ ...e })),
   }

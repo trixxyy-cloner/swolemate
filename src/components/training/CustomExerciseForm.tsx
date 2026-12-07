@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { EQUIPMENT, MUSCLES, kindForEquipment, type Equipment, type Exercise, type Muscle } from '../../lib/exercises.ts'
+import { t } from '../../lib/i18n.ts'
 import { newId } from '../../lib/store.ts'
 import { saveCustomExercise } from '../../lib/trainingStore.ts'
 import { primaryButton, secondaryButton } from './ui.tsx'
@@ -39,21 +40,23 @@ export function CustomExerciseForm({ uid, initialName, onCreated, onCancel }: Cu
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <label htmlFor={`${id}-name`} className="text-sm font-semibold text-muted">
-        Namn
+        {t('Namn')}
       </label>
       <input id={`${id}-name`} value={name} onChange={(e) => setName(e.target.value)} required autoFocus className={field} />
 
       <label htmlFor={`${id}-muscle`} className="text-sm font-semibold text-muted">
-        Muskelgrupp
+        {t('Muskelgrupp')}
       </label>
       <select id={`${id}-muscle`} value={muscle} onChange={(e) => setMuscle(e.target.value as Muscle)} className={field}>
         {MUSCLES.map((m) => (
-          <option key={m}>{m}</option>
+          <option key={m} value={m}>
+            {t(m)}
+          </option>
         ))}
       </select>
 
       <label htmlFor={`${id}-equipment`} className="text-sm font-semibold text-muted">
-        Utrustning
+        {t('Utrustning')}
       </label>
       <select
         id={`${id}-equipment`}
@@ -62,20 +65,22 @@ export function CustomExerciseForm({ uid, initialName, onCreated, onCancel }: Cu
         className={field}
       >
         {EQUIPMENT.map((eq) => (
-          <option key={eq}>{eq}</option>
+          <option key={eq} value={eq}>
+            {t(eq)}
+          </option>
         ))}
       </select>
 
       <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-surface px-4">
         <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} className="size-5" />
-        Loggas i sekunder (till exempel planka)
+        {t('Loggas i sekunder (till exempel planka)')}
       </label>
 
       <button type="submit" disabled={!name.trim()} className={primaryButton}>
-        Spara övningen
+        {t('Spara övningen')}
       </button>
       <button type="button" onClick={onCancel} className={secondaryButton}>
-        Tillbaka
+        {t('Tillbaka')}
       </button>
     </form>
   )

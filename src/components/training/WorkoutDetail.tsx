@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { relativeDay } from '../../lib/dates.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
+import { t } from '../../lib/i18n.ts'
 import { deleteWorkout } from '../../lib/trainingStore.ts'
 import { formatKg, formatSets, workingSets, workoutSetCount, workoutVolume, type Workout } from '../../lib/workout.ts'
 import { newRecords } from '../../lib/progress.ts'
@@ -30,7 +31,7 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
 
   return (
     <div className="flex flex-col gap-4">
-      <ScreenHeader title="Träning" onBack={onBack} />
+      <ScreenHeader title={t('Träning')} onBack={onBack} />
       <div className="flex flex-col gap-0.5">
         <p className="text-muted">
           {relativeDay(workout.startedAt, now)}
@@ -38,7 +39,7 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
         </p>
         <h1 className="font-display text-title leading-none font-extrabold">{workout.name}</h1>
         <p className="text-muted">
-          {workoutSetCount(workout)} set, {formatKg(workoutVolume(workout))} kg totalt
+          {t('{n} set, {kg} kg totalt', { n: workoutSetCount(workout), kg: formatKg(workoutVolume(workout)) })}
         </p>
       </div>
 
@@ -61,13 +62,13 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
                   {records.has(item.exerciseId) && (
                     <span className="flex items-center gap-1 text-sm font-semibold">
                       <TrophyIcon className="size-4.5 text-plate-green" />
-                      Personbästa
+                      {t('Personbästa')}
                     </span>
                   )}
                 </span>
                 {workingSets(item).length > 0 && <span>{formatSets(workingSets(item), exercise.kind)}</span>}
                 {warmups.length > 0 && (
-                  <span className="text-sm text-muted">Uppvärmning: {formatSets(warmups, exercise.kind)}</span>
+                  <span className="text-sm text-muted">{t('Uppvärmning: {sets}', { sets: formatSets(warmups, exercise.kind) })}</span>
                 )}
                 {rpes.length > 0 && <span className="text-sm text-muted">RPE {rpes.join(', ')}</span>}
                 </button>
@@ -77,17 +78,17 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
       </ul>
 
       <button type="button" onClick={() => setConfirmDelete(true)} className={`${secondaryButton} text-plate-red`}>
-        Ta bort passet
+        {t('Ta bort passet')}
       </button>
 
       {confirmDelete && (
-        <Sheet title="Ta bort passet?" onClose={() => setConfirmDelete(false)}>
-          <p className="text-muted">Setten försvinner för gott.</p>
+        <Sheet title={t('Ta bort passet?')} onClose={() => setConfirmDelete(false)}>
+          <p className="text-muted">{t('Setten försvinner för gott.')}</p>
           <button type="button" onClick={remove} className={`${primaryButton} bg-plate-red`}>
-            Ta bort passet
+            {t('Ta bort passet')}
           </button>
           <button type="button" onClick={() => setConfirmDelete(false)} className={secondaryButton}>
-            Behåll det
+            {t('Behåll det')}
           </button>
         </Sheet>
       )}

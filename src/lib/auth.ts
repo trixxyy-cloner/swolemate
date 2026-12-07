@@ -8,6 +8,7 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth'
 import { auth } from './firebase.ts'
+import { t } from './i18n.ts'
 
 const google = new GoogleAuthProvider()
 google.setCustomParameters({ prompt: 'select_account' })
@@ -38,17 +39,17 @@ export async function signOut(): Promise<void> {
 }
 
 export function errorMessage(error: unknown): string {
-  if (!(error instanceof FirebaseError)) return 'Något gick fel. Försök igen.'
+  if (!(error instanceof FirebaseError)) return t('Något gick fel. Försök igen.')
   switch (error.code) {
     case 'auth/network-request-failed':
-      return 'Ingen anslutning. Försök igen när du har nät.'
+      return t('Ingen anslutning. Försök igen när du har nät.')
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
     case 'auth/redirect-cancelled-by-user':
-      return 'Inloggningen avbröts.'
+      return t('Inloggningen avbröts.')
     case 'auth/too-many-requests':
-      return 'För många försök. Vänta en stund och försök igen.'
+      return t('För många försök. Vänta en stund och försök igen.')
     default:
-      return 'Inloggningen misslyckades. Försök igen.'
+      return t('Inloggningen misslyckades. Försök igen.')
   }
 }

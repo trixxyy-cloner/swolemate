@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useNow } from '../../hooks/useNow.ts'
 import { useRestTimer } from '../../hooks/useRestTimer.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
+import { t } from '../../lib/i18n.ts'
 import { deleteWorkout, saveWorkout } from '../../lib/trainingStore.ts'
 import {
   addExercise,
@@ -102,13 +103,13 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
   const header = (
     <div className="flex items-center justify-between gap-2">
       <button type="button" onClick={() => setPanel('finish')} className={linkButton}>
-        Avsluta
+        {t('Avsluta')}
       </button>
       <p className="truncate text-muted">
         {workout.name}, {minutes} min
       </p>
       <button type="button" onClick={() => setPanel('exercises')} className="flex min-h-11 items-center font-semibold">
-        {workout.exercises.length === 0 ? 'Övningar' : `${index + 1} av ${workout.exercises.length}`}
+        {workout.exercises.length === 0 ? t('Övningar') : t('{n} av {total}', { n: index + 1, total: workout.exercises.length })}
       </button>
     </div>
   )
@@ -131,7 +132,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
       )}
 
       {panel === 'exercises' && (
-        <Sheet title="Övningar i passet" onClose={() => setPanel('none')}>
+        <Sheet title={t('Övningar i passet')} onClose={() => setPanel('none')}>
           <ol className="flex flex-col gap-2">
             {workout.exercises.map((item, i) => {
               const exercise = findExercise(exercises, item.exerciseId)
@@ -153,7 +154,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
                   >
                     <span className={i === index ? 'font-bold' : 'font-semibold'}>{exercise.name}</span>
                     <span className="shrink-0 text-sm text-muted">
-                      {workingSets(item).length} av {item.plannedSets} set
+                      {t('{n} av {total} set', { n: workingSets(item).length, total: item.plannedSets })}
                     </span>
                   </button>
                   <div className="flex gap-2">
@@ -164,7 +165,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
                         aria-pressed={joined}
                         className={`flex min-h-11 grow items-center justify-center rounded-lg text-sm font-semibold ${joined ? 'bg-plate-yellow text-plate-black' : 'bg-bg'}`}
                       >
-                        {joined ? 'Superset med nästa' : 'Gör superset med nästa'}
+                        {joined ? t('Superset med nästa') : t('Gör superset med nästa')}
                       </button>
                     )}
                     {item.sets.length === 0 && (
@@ -176,7 +177,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
                         }}
                         className="flex min-h-11 grow items-center justify-center rounded-lg bg-bg text-sm font-semibold text-plate-red"
                       >
-                        Ta bort
+                        {t('Ta bort')}
                       </button>
                     )}
                   </div>
@@ -185,25 +186,25 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
             })}
           </ol>
           <button type="button" onClick={() => setPanel('picker')} className={`${secondaryButton} text-link`}>
-            Lägg till övning
+            {t('Lägg till övning')}
           </button>
         </Sheet>
       )}
 
       {panel === 'finish' && (
-        <Sheet title="Avsluta passet?" onClose={() => setPanel('none')}>
+        <Sheet title={t('Avsluta passet?')} onClose={() => setPanel('none')}>
           {workout.exercises.some((e) => e.sets.length > 0) ? (
             <button type="button" onClick={finish} className={primaryButton}>
-              Spara passet
+              {t('Spara passet')}
             </button>
           ) : (
-            <p className="text-muted">Du har inte loggat några set, så det finns inget att spara.</p>
+            <p className="text-muted">{t('Du har inte loggat några set, så det finns inget att spara.')}</p>
           )}
           <button type="button" onClick={discard} className={`${secondaryButton} text-plate-red`}>
-            Släng passet
+            {t('Släng passet')}
           </button>
           <button type="button" onClick={() => setPanel('none')} className={secondaryButton}>
-            Fortsätt träna
+            {t('Fortsätt träna')}
           </button>
         </Sheet>
       )}
@@ -215,9 +216,9 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
       <div className="flex flex-col gap-4">
         {header}
         <h1 className="font-display text-4xl leading-none font-extrabold">{workout.name}</h1>
-        <p className="text-muted">Lägg till övningarna allteftersom du kör dem.</p>
+        <p className="text-muted">{t('Lägg till övningarna allteftersom du kör dem.')}</p>
         <button type="button" onClick={() => setPanel('picker')} className={primaryButton}>
-          Lägg till övning
+          {t('Lägg till övning')}
         </button>
         {panels}
       </div>
@@ -264,11 +265,11 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
 
       <div className="flex flex-col gap-0.5">
         <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
-        <p className="text-muted">{last ? `Förra gången: ${formatSets(last, exercise.kind)}` : 'Första gången, välj en vikt du klarar med god form.'}</p>
+        <p className="text-muted">{last ? t('Förra gången: {sets}', { sets: formatSets(last, exercise.kind) }) : t('Första gången, välj en vikt du klarar med god form.')}</p>
         {suggested !== null && workingSets(current).length === 0 && (
           <p className="flex items-center gap-1.5 font-semibold">
             <TrophyIcon className="size-4.5 shrink-0 text-plate-green" />
-            Alla reps två pass i rad. Dags för +2,5 kg.
+            {t('Alla reps två pass i rad. Dags för +2,5 kg.')}
           </p>
         )}
       </div>
@@ -278,21 +279,21 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
       <div className={`grid gap-2.5 ${timed ? 'grid-cols-1' : 'grid-cols-2'}`}>
         {!timed && (
           <Stepper
-            label={exercise.kind === 'bodyweight' ? 'Extra vikt' : 'Vikt'}
+            label={exercise.kind === 'bodyweight' ? t('Extra vikt') : t('Vikt')}
             value={formatKg(values.weight)}
             onDown={() => change({ weight: Math.max(0, values.weight - WEIGHT_STEP) })}
             onUp={() => change({ weight: values.weight + WEIGHT_STEP })}
-            downLabel="Minska vikt 2,5 kg"
-            upLabel="Öka vikt 2,5 kg"
+            downLabel={t('Minska vikt 2,5 kg')}
+            upLabel={t('Öka vikt 2,5 kg')}
           />
         )}
         <Stepper
-          label={timed ? 'Sekunder' : 'Reps'}
+          label={timed ? t('Sekunder') : 'Reps'}
           value={String(values.reps)}
           onDown={() => change({ reps: Math.max(1, values.reps - repStep) })}
           onUp={() => change({ reps: values.reps + repStep })}
-          downLabel={timed ? 'Minska sekunder' : 'Minska reps'}
-          upLabel={timed ? 'Öka sekunder' : 'Öka reps'}
+          downLabel={timed ? t('Minska sekunder') : t('Minska reps')}
+          upLabel={timed ? t('Öka sekunder') : t('Öka reps')}
         />
       </div>
 
@@ -300,7 +301,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
         {current.sets.map((s, i) => {
           return (
             <li key={i} className="flex h-11.5 items-center gap-3 border-b border-line px-4 last:border-b-0">
-              <span className="w-12 text-sm text-muted">{s.warmup ? 'Uppv.' : `Set ${setNumbers[i]}`}</span>
+              <span className="w-12 text-sm text-muted">{s.warmup ? t('Uppv.') : `Set ${setNumbers[i]}`}</span>
               <span className="grow text-lg font-semibold">
                 {formatSets([s], exercise.kind)}
                 {s.rpe !== null && <span className="text-sm font-medium text-muted"> RPE {s.rpe}</span>}
@@ -311,7 +312,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
         })}
         {!done && (
           <li className="flex h-11.5 items-center gap-3 border-b border-line bg-current-set px-4 last:border-b-0">
-            <span className="w-12 text-sm text-muted">{warmup ? 'Uppv.' : `Set ${working.length + 1}`}</span>
+            <span className="w-12 text-sm text-muted">{warmup ? t('Uppv.') : `Set ${working.length + 1}`}</span>
             <span className="grow text-lg font-semibold">{setLabel(values.reps)}</span>
           </li>
         )}
@@ -319,7 +320,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
           <li key={`planned-${i}`} className="flex h-11.5 items-center gap-3 border-b border-line px-4 text-muted last:border-b-0">
             <span className="w-12 text-sm">Set {working.length + 2 + i}</span>
             <span className="grow">
-              Planerat: {current.plannedReps} {timed ? 's' : 'reps'}
+              {t('Planerat')}: {current.plannedReps} {timed ? 's' : 'reps'}
             </span>
           </li>
         ))}
@@ -327,7 +328,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
 
       {lastSet && !lastSet.warmup && (
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted">{targetName ? `Hur tungt var ${targetName}? (RPE)` : 'Hur tungt? (RPE)'}</span>
+          <span className="text-sm text-muted">{targetName ? t('Hur tungt var {name}? (RPE)', { name: targetName }) : t('Hur tungt? (RPE)')}</span>
           <div className="flex gap-1.5">
             {RPE_CHOICES.map((n) => (
               <button
@@ -348,11 +349,11 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
       <div className="flex items-center justify-between">
         <label className="flex min-h-11 items-center gap-2.5">
           <input type="checkbox" checked={warmup} onChange={(event) => setWarmup(event.target.checked)} className="size-5" />
-          Uppvärmningsset
+          {t('Uppvärmningsset')}
         </label>
         {lastSet && (
           <button type="button" onClick={undo} className={linkButton}>
-            {targetName ? `Ångra set i ${targetName}` : 'Ångra senaste set'}
+            {targetName ? t('Ångra set i {name}', { name: targetName }) : t('Ångra senaste set')}
           </button>
         )}
       </div>
@@ -361,13 +362,13 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
         {rest.resting && (
           <div className="flex items-center justify-between rounded-2xl bg-plate-yellow py-2.5 pr-2.5 pl-4.5 text-plate-black">
             <div className="flex flex-col">
-              <span className="text-sm font-medium">Vila</span>
+              <span className="text-sm font-medium">{t('Vila')}</span>
               <span role="timer" className="font-display text-4xl leading-none font-extrabold">
                 {formatClock(rest.remaining)}
               </span>
             </div>
             <button type="button" onClick={rest.skip} className="h-12 rounded-xl bg-hero px-4.5 font-semibold text-chalk">
-              Hoppa över
+              {t('Hoppa över')}
             </button>
           </div>
         )}
@@ -379,15 +380,15 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
               onClick={() => (following === null ? setPanel('finish') : goTo(following))}
               className={primaryButton}
             >
-              {following === null ? 'Avsluta passet' : 'Nästa övning'}
+              {following === null ? t('Avsluta passet') : t('Nästa övning')}
             </button>
             <button type="button" onClick={log} className={secondaryButton}>
-              Ett set till
+              {t('Ett set till')}
             </button>
           </>
         ) : (
           <button type="button" onClick={log} className={`${primaryButton} h-15`}>
-            {warmup ? 'Klart, uppvärmning' : `Klart, set ${working.length + 1}`}
+            {warmup ? t('Klart, uppvärmning') : t('Klart, set {n}', { n: working.length + 1 })}
           </button>
         )}
       </div>

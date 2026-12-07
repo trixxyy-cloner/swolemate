@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { keyToTime, todayLabel } from '../../lib/dates.ts'
 import { formatWhole } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import type { WeekStats } from '../../lib/week.ts'
 
-const WEEKDAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön']
+const WEEKDAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'] as const
 
 type WeekBarsProps = { stats: WeekStats; today: string; proteinOnly: boolean; proteinTarget: number }
 
@@ -20,22 +21,22 @@ export function WeekBars({ stats, today, proteinOnly, proteinTarget }: WeekBarsP
   const percent = (n: number) => `${(n / top) * 100}%`
   const active = days.find((d) => d.date === activeDate)
   const describe = (d: (typeof days)[number]) =>
-    `${todayLabel(keyToTime(d.date))}: ${d.logged ? `${formatWhole(d.value)} av ${formatWhole(d.target)} ${unit}` : 'inget loggat'}`
+    `${todayLabel(keyToTime(d.date))}: ${d.logged ? t('{value} av {target} {unit}', { value: formatWhole(d.value), target: formatWhole(d.target), unit }) : t('inget loggat')}`
   const { average } = stats
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted">{proteinOnly ? 'Protein per dag' : 'Kalorier per dag'}</h2>
+        <h2 className="text-sm font-semibold text-muted">{proteinOnly ? t('Protein per dag') : t('Kalorier per dag')}</h2>
         {average && (
           <span>
-            Snitt {formatWhole(proteinOnly ? average.protein : average.kcal)} {unit}
+            {t('Snitt {n} {unit}', { n: formatWhole(proteinOnly ? average.protein : average.kcal), unit })}
           </span>
         )}
       </div>
 
       <p aria-live="polite" className="text-sm text-muted">
-        {active ? describe(active) : 'Tryck på en dag för att se den'}
+        {active ? describe(active) : t('Tryck på en dag för att se den')}
       </p>
 
       <div className="grid grid-cols-7">
@@ -56,7 +57,7 @@ export function WeekBars({ stats, today, proteinOnly, proteinTarget }: WeekBarsP
               <span className="absolute inset-x-0 border-t-2 border-dashed border-ink" style={{ bottom: percent(d.target) }} />
             </span>
             <span className={`text-center text-nav ${d.date === today ? 'font-semibold' : 'text-muted'}`}>
-              {d.date === today ? 'Idag' : WEEKDAYS[i]}
+              {d.date === today ? t('Idag') : t(WEEKDAYS[i]!)}
             </span>
           </button>
         ))}
@@ -67,17 +68,17 @@ export function WeekBars({ stats, today, proteinOnly, proteinTarget }: WeekBarsP
           <>
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-xs bg-chart" />
-              Träningsdag
+              {t('Träningsdag')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-xs bg-chart-neutral" />
-              Vilodag
+              {t('Vilodag')}
             </span>
           </>
         )}
         <span className="flex items-center gap-1.5">
           <span className="w-3.5 border-t-2 border-dashed border-ink" />
-          Mål
+          {t('Mål')}
         </span>
       </div>
     </section>

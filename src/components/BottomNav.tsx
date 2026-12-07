@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.ts'
 import { ChartIcon, DumbbellIcon, ForkIcon, PersonIcon } from './icons.tsx'
 
 export type Tab = 'traning' | 'kost' | 'oversikt' | 'profil'
@@ -26,7 +27,7 @@ export function BottomNav({ tab, onTabChange }: BottomNavProps) {
               className={`flex min-h-12 flex-col items-center justify-center gap-0.5 text-nav ${active ? 'font-semibold text-link' : 'font-medium text-muted'}`}
             >
               <Icon />
-              {label}
+              {t(label)}
             </button>
           )
         })}

@@ -1,4 +1,5 @@
 import type { ExerciseKind } from './exercises.ts'
+import { decimal, t } from './i18n.ts'
 import { normalizeGroups, toggleSupersetWithNext } from './supersets.ts'
 import {
   DEFAULT_REST,
@@ -63,7 +64,7 @@ export function parseWorkout(id: string, data: unknown): Workout | null {
   const exercises = Array.isArray(data.exercises) ? data.exercises.map(parseExercise) : []
   return {
     id,
-    name: typeof data.name === 'string' && data.name.trim() ? data.name : 'Pass',
+    name: typeof data.name === 'string' && data.name.trim() ? data.name : t('Pass'),
     templateId: typeof data.templateId === 'string' ? data.templateId : null,
     startedAt: data.startedAt,
     finishedAt: typeof data.finishedAt === 'number' ? data.finishedAt : null,
@@ -76,7 +77,7 @@ export function parseWorkout(id: string, data: unknown): Workout | null {
 export function startWorkout(id: string, template: Template | null, now: number): Workout {
   return {
     id,
-    name: template?.name ?? 'Eget pass',
+    name: template?.name ?? t('Eget pass'),
     templateId: template?.id ?? null,
     startedAt: now,
     finishedAt: null,
@@ -182,12 +183,12 @@ export function startingValues(
 }
 
 export function formatKg(kg: number): string {
-  return String(Math.round(kg * 100) / 100).replace('.', ',')
+  return decimal(Math.round(kg * 100) / 100)
 }
 
 function weightLabel(weight: number, kind: ExerciseKind): string {
   if (kind !== 'bodyweight') return `${formatKg(weight)} kg`
-  return weight === 0 ? 'Kroppsvikt' : `+${formatKg(weight)} kg`
+  return weight === 0 ? t('Kroppsvikt') : `+${formatKg(weight)} kg`
 }
 
 /** "67,5 kg × 8, 8, 7"; neighbouring sets with the same weight share it. */

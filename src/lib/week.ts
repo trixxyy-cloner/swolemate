@@ -1,6 +1,7 @@
 import { formatDecimal } from './body.ts'
 import { addDays, dateKey, keyToTime, weekStart } from './dates.ts'
 import { formatWhole, sum, type Nutrients } from './foods.ts'
+import { t } from './i18n.ts'
 import { entryNutrients, isTrainingDay, type MealDay } from './meals.ts'
 import type { Targets } from './profile.ts'
 import { workoutVolume, type Workout } from './workout.ts'
@@ -88,25 +89,33 @@ export function weekSummary(
   proteinOnly: boolean,
 ): string[] {
   const lines: string[] = []
-  if (stats.workouts > 0) lines.push(`Du tränade ${stats.workouts} ${stats.workouts === 1 ? 'gång' : 'gånger'}.`)
+  if (stats.workouts > 0) lines.push(stats.workouts === 1 ? t('Du tränade 1 gång.') : t('Du tränade {n} gånger.', { n: stats.workouts }))
   if (stats.average) {
     const { kcal, kcalTarget, days } = stats.average
     if (!proteinOnly) {
       const diff = Math.round(kcal - kcalTarget)
       lines.push(
         diff === 0
-          ? 'Du låg precis på kalorimålet i snitt.'
-          : `Du låg i snitt ${formatWhole(Math.abs(diff))} kcal ${diff > 0 ? 'över' : 'under'} målet per dag.`,
+          ? t('Du låg precis på kalorimålet i snitt.')
+          : t(diff > 0 ? 'Du låg i snitt {n} kcal över målet per dag.' : 'Du låg i snitt {n} kcal under målet per dag.', {
+              n: formatWhole(Math.abs(diff)),
+            }),
       )
     }
     const reached = stats.days.filter((d) => d.logged && d.date < today && Math.round(d.eaten.protein) >= proteinTarget).length
-    lines.push(`Du nådde proteinmålet ${reached} av ${days} loggade ${days === 1 ? 'dag' : 'dagar'}.`)
+    lines.push(
+      days === 1
+        ? t('Du nådde proteinmålet {n} av 1 loggade dag.', { n: reached })
+        : t('Du nådde proteinmålet {n} av {total} loggade dagar.', { n: reached, total: days }),
+    )
   }
   if (weightChange !== null) {
     lines.push(
       weightChange === 0
-        ? 'Vikttrenden stod still.'
-        : `Vikttrenden gick ${weightChange > 0 ? 'upp' : 'ner'} ${formatDecimal(Math.abs(weightChange))} kg.`,
+        ? t('Vikttrenden stod still.')
+        : t(weightChange > 0 ? 'Vikttrenden gick upp {kg} kg.' : 'Vikttrenden gick ner {kg} kg.', {
+            kg: formatDecimal(Math.abs(weightChange)),
+          }),
     )
   }
   return lines

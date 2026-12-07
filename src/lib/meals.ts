@@ -1,5 +1,6 @@
 import { dateKey } from './dates.ts'
 import { parseNutrients, scale, type Food, type Nutrients } from './foods.ts'
+import { decimal, t } from './i18n.ts'
 import { recipePerPortion, type Recipe } from './recipes.ts'
 import { isRecord } from './templates.ts'
 
@@ -52,9 +53,9 @@ export function entryNutrients(entry: MealEntry): Nutrients {
 }
 
 export function formatAmount(kind: LogItem['kind'], amount: number): string {
-  const text = String(amount).replace('.', ',')
+  const text = decimal(amount)
   if (kind === 'food') return `${text} g`
-  return `${text} ${amount === 1 ? 'portion' : 'portioner'}`
+  return amount === 1 ? t('{n} portion', { n: text }) : t('{n} portioner', { n: text })
 }
 
 function isMeal(value: unknown): value is Meal {

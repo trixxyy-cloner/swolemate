@@ -1,11 +1,14 @@
 import { doc, setDoc, type DocumentReference } from 'firebase/firestore'
 import { db } from './firebase.ts'
+import { decimal, isLanguage, type Language } from './i18n.ts'
 import { isThemeChoice, type ThemeChoice } from './theme.ts'
 
 export type Targets = { trainingKcal: number; restKcal: number; protein: number; carbs: number; fat: number }
 
 export type Profile = {
   theme: ThemeChoice
+  /** Null until chosen; the phone's stored choice is used then. */
+  language: Language | null
   goalWeightKg: number | null
   proteinOnly: boolean
   targets: Targets
@@ -13,6 +16,7 @@ export type Profile = {
 
 export const DEFAULT_PROFILE: Profile = {
   theme: 'system',
+  language: null,
   goalWeightKg: null,
   proteinOnly: false,
   targets: { trainingKcal: 2500, restKcal: 2200, protein: 150, carbs: 250, fat: 70 },
@@ -55,6 +59,7 @@ export function parseProfile(data: unknown): Profile {
   }
   return {
     theme: isThemeChoice(raw.theme) ? raw.theme : DEFAULT_PROFILE.theme,
+    language: isLanguage(raw.language) ? raw.language : null,
     goalWeightKg: inRange(raw.goalWeightKg, LIMITS.weight) ? raw.goalWeightKg : null,
     proteinOnly: raw.proteinOnly === true,
     targets,
@@ -80,7 +85,7 @@ export function readGoalInput(text: string, limits: Range, optional: boolean): G
 }
 
 export function formatGoal(value: number | null): string {
-  return value === null ? '' : String(value).replace('.', ',')
+  return value === null ? '' : decimal(value)
 }
 
 export function profileDoc(uid: string): DocumentReference {

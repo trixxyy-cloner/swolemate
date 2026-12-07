@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { t } from '../lib/i18n.ts'
 import { formatGoal, readGoalInput } from '../lib/profile.ts'
 
 type GoalRowProps = {
@@ -37,7 +38,7 @@ export function GoalRow({ label, unit, value, limits, optional = false, onSave }
             inputMode="decimal"
             enterKeyHint="done"
             value={draft ?? formatGoal(value)}
-            placeholder={optional ? 'Inget' : undefined}
+            placeholder={optional ? t('Inget') : undefined}
             onChange={(event) => {
               setDraft(event.target.value)
               setInvalid(false)
@@ -55,7 +56,7 @@ export function GoalRow({ label, unit, value, limits, optional = false, onSave }
       </div>
       {invalid && (
         <p id={`${id}-error`} className="pb-1 text-sm font-semibold text-plate-red">
-          Mellan {limits[0]} och {limits[1]} {unit}
+          {t('Mellan {min} och {max} {unit}', { min: limits[0], max: limits[1], unit })}
         </p>
       )}
     </div>

@@ -2,9 +2,11 @@ import type { User } from 'firebase/auth'
 import { useState, type ReactNode } from 'react'
 import { useFoods } from '../hooks/useDiet.ts'
 import { signOut } from '../lib/auth.ts'
+import { getLanguage, storeLanguage, t, type Language } from '../lib/i18n.ts'
 import { LIMITS, saveProfile, type Profile, type Targets } from '../lib/profile.ts'
 import { storeTheme, type ThemeChoice } from '../lib/theme.ts'
 import { GoalRow } from './GoalRow.tsx'
+import { LanguagePicker } from './LanguagePicker.tsx'
 import { SourcesSheet } from './SourcesSheet.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
 import { MyFoods } from './diet/MyFoods.tsx'
@@ -39,9 +41,14 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
     save(uid, { theme })
   }
 
+  function changeLanguage(language: Language) {
+    storeLanguage(language)
+    save(uid, { language })
+  }
+
   if (showFoods) {
     return (
-      <MyFoods uid={uid} foods={foods} proteinOnly={profile.proteinOnly} backLabel="Profil" onBack={() => setShowFoods(false)} />
+      <MyFoods uid={uid} foods={foods} proteinOnly={profile.proteinOnly} backLabel={t('Profil')} onBack={() => setShowFoods(false)} />
     )
   }
 
@@ -49,7 +56,7 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-title leading-none font-extrabold">Profil</h1>
+      <h1 className="font-display text-title leading-none font-extrabold">{t('Profil')}</h1>
 
       <div className="flex items-center gap-3.5 rounded-2xl bg-surface px-4 py-3.5">
         {user.photoURL ? (
@@ -61,27 +68,27 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
         )}
         <div className="flex flex-col">
           <p className="text-lg font-semibold">{user.displayName ?? user.email}</p>
-          <p className="text-sm text-muted">Inloggad med Google</p>
+          <p className="text-sm text-muted">{t('Inloggad med Google')}</p>
         </div>
       </div>
 
-      <Section title="Mina mål">
+      <Section title={t('Mina mål')}>
         <div className="rounded-2xl bg-surface">
           <GoalRow
-            label="Målvikt"
+            label={t('Målvikt')}
             unit="kg"
             value={profile.goalWeightKg}
             limits={LIMITS.weight}
             optional
             onSave={(goalWeightKg) => save(uid, { goalWeightKg })}
           />
-          <GoalRow label="Kalorier, träningsdag" unit="kcal" value={profile.targets.trainingKcal} limits={LIMITS.kcal} onSave={saveTarget('trainingKcal')} />
-          <GoalRow label="Kalorier, vilodag" unit="kcal" value={profile.targets.restKcal} limits={LIMITS.kcal} onSave={saveTarget('restKcal')} />
-          <GoalRow label="Protein per dag" unit="g" value={profile.targets.protein} limits={LIMITS.protein} onSave={saveTarget('protein')} />
-          <GoalRow label="Kolhydrater per dag" unit="g" value={profile.targets.carbs} limits={LIMITS.carbs} onSave={saveTarget('carbs')} />
-          <GoalRow label="Fett per dag" unit="g" value={profile.targets.fat} limits={LIMITS.fat} onSave={saveTarget('fat')} />
+          <GoalRow label={t('Kalorier, träningsdag')} unit="kcal" value={profile.targets.trainingKcal} limits={LIMITS.kcal} onSave={saveTarget('trainingKcal')} />
+          <GoalRow label={t('Kalorier, vilodag')} unit="kcal" value={profile.targets.restKcal} limits={LIMITS.kcal} onSave={saveTarget('restKcal')} />
+          <GoalRow label={t('Protein per dag')} unit="g" value={profile.targets.protein} limits={LIMITS.protein} onSave={saveTarget('protein')} />
+          <GoalRow label={t('Kolhydrater per dag')} unit="g" value={profile.targets.carbs} limits={LIMITS.carbs} onSave={saveTarget('carbs')} />
+          <GoalRow label={t('Fett per dag')} unit="g" value={profile.targets.fat} limits={LIMITS.fat} onSave={saveTarget('fat')} />
           <div className="flex min-h-14 items-center justify-between px-4">
-            <span id="protein-only">Räkna bara protein</span>
+            <span id="protein-only">{t('Räkna bara protein')}</span>
             <button
               type="button"
               role="switch"
@@ -96,18 +103,22 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
         </div>
       </Section>
 
-      <Section title="Utseende">
+      <Section title={t('Utseende')}>
         <ThemePicker value={profile.theme} onChange={changeTheme} />
       </Section>
 
-      <Section title="Mitt innehåll">
+      <Section title={t('Språk')}>
+        <LanguagePicker value={getLanguage()} onChange={changeLanguage} />
+      </Section>
+
+      <Section title={t('Mitt innehåll')}>
         <div className="rounded-2xl bg-surface">
           <button type="button" onClick={() => setShowFoods(true)} className={contentRow}>
-            Mina livsmedel
-            {!loading && <span className="text-muted">{foods.length} {foods.length === 1 ? 'sparat' : 'sparade'}</span>}
+            {t('Mina livsmedel')}
+            {!loading && <span className="text-muted">{t(foods.length === 1 ? '{n} sparat' : '{n} sparade', { n: foods.length })}</span>}
           </button>
           <button type="button" onClick={() => setShowSources(true)} className={contentRow}>
-            Källor för näringsdata
+            {t('Källor för näringsdata')}
           </button>
         </div>
       </Section>
@@ -117,7 +128,7 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
         onClick={() => void signOut()}
         className="h-12 rounded-2xl bg-surface text-base font-semibold text-plate-red"
       >
-        Logga ut
+        {t('Logga ut')}
       </button>
 
       {showSources && <SourcesSheet onClose={() => setShowSources(false)} />}

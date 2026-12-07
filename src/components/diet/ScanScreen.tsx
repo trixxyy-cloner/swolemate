@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { isStoreCode, lookupProduct, readBarcode, type Product } from '../../lib/barcode.ts'
 import { foodFromProduct, type Food } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { primaryButton, secondaryButton } from '../training/ui.tsx'
 import { Camera } from './Camera.tsx'
 import { FoodForm } from './FoodForm.tsx'
@@ -91,7 +92,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
               : 'mt-[calc(1rem+env(safe-area-inset-top))] ml-5 self-start bg-surface'
           }`}
         >
-          Stäng
+          {t('Stäng')}
         </button>
         <div className="flex flex-col gap-3 px-5 pt-5 pb-10">{renderPanel()}</div>
       </div>
@@ -102,7 +103,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
     const title = 'font-display text-3xl font-extrabold'
     const again = (
       <button type="button" onClick={scanAgain} className={secondaryButton}>
-        Scanna igen
+        {t('Scanna igen')}
       </button>
     )
 
@@ -111,7 +112,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
         return (
           <form onSubmit={submitTyped} className="flex flex-col gap-2">
             <label htmlFor={`${id}-code`} className="text-sm font-semibold text-muted">
-              Eller skriv siffrorna under streckkoden
+              {t('Eller skriv siffrorna under streckkoden')}
             </label>
             <div className="flex gap-2">
               <input
@@ -129,12 +130,12 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
                 className="h-12 w-full min-w-0 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
               />
               <button type="submit" className={secondaryButton}>
-                Sök
+                {t('Sök')}
               </button>
             </div>
             {typedWrong && (
               <p id={`${id}-error`} role="alert" className="font-semibold text-plate-red">
-                Siffrorna stämmer inte. Kolla att alla är med.
+                {t('Siffrorna stämmer inte. Kolla att alla är med.')}
               </p>
             )}
           </form>
@@ -142,24 +143,24 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
       case 'looking':
         return (
           <p role="status" className={title}>
-            Letar upp varan …
+            {t('Letar upp varan …')}
           </p>
         )
       case 'failed': {
         const { code } = status
         return (
           <>
-            <h1 className={title}>Ingen kontakt</h1>
-            <p className="text-muted">Varan gick inte att hämta. Nya varor behöver nät, sparade fungerar utan.</p>
+            <h1 className={title}>{t('Ingen kontakt')}</h1>
+            <p className="text-muted">{t('Varan gick inte att hämta. Nya varor behöver nät, sparade fungerar utan.')}</p>
             <button type="button" onClick={() => void handleCode(code)} className={primaryButton}>
-              Försök igen
+              {t('Försök igen')}
             </button>
             <button
               type="button"
               onClick={() => setStatus({ kind: 'incomplete', code, product: null })}
               className={secondaryButton}
             >
-              Fyll i själv
+              {t('Fyll i själv')}
             </button>
             {again}
           </>
@@ -168,9 +169,9 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
       case 'store':
         return (
           <>
-            <h1 className={title}>Butikens egen kod</h1>
+            <h1 className={title}>{t('Butikens egen kod')}</h1>
             <p className="text-muted">
-              Lösvikt och manuell disk har koder som bara butiken känner till. Sök på namnet under Utan streckkod.
+              {t('Lösvikt och manuell disk har koder som bara butiken känner till. Sök på namnet under Utan streckkod.')}
             </p>
             {again}
           </>
@@ -179,11 +180,11 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
         const { code, product } = status
         return (
           <>
-            <h1 className={title}>{product ? 'Värden saknas' : 'Okänd vara'}</h1>
+            <h1 className={title}>{product ? t('Värden saknas') : t('Okänd vara')}</h1>
             <p className="text-muted">
               {product
-                ? 'Alla näringsvärden finns inte hos Open Food Facts. Fyll i resten från förpackningen.'
-                : 'Fyll i värdena från förpackningen, så känns varan igen nästa gång.'}
+                ? t('Alla näringsvärden finns inte hos Open Food Facts. Fyll i resten från förpackningen.')
+                : t('Fyll i värdena från förpackningen, så känns varan igen nästa gång.')}
             </p>
             <FoodForm
               uid={uid}

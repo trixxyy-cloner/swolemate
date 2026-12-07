@@ -1,4 +1,5 @@
 import { formatWhole, type Nutrients } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { progressPercent } from '../../lib/meals.ts'
 import type { Targets } from '../../lib/profile.ts'
 
@@ -6,7 +7,7 @@ type DayCardProps = { eaten: Nutrients; targets: Targets; trainingDay: boolean; 
 
 function leftLabel(eaten: number, target: number, unit: string): string {
   const left = Math.round(target) - Math.round(eaten)
-  return left >= 0 ? `${formatWhole(left)}${unit} kvar` : `${formatWhole(-left)}${unit} över`
+  return t(left >= 0 ? '{n} kvar' : '{n} över', { n: `${formatWhole(Math.abs(left))}${unit}` })
 }
 
 function Headline({ eaten, target, unit }: { eaten: number; target: number; unit: string }) {
@@ -14,7 +15,7 @@ function Headline({ eaten, target, unit }: { eaten: number; target: number; unit
     <div className="flex flex-wrap items-baseline gap-x-2">
       <span className="font-display text-title leading-none font-extrabold">{formatWhole(eaten)}</span>
       <span className="text-muted">
-        av {formatWhole(target)} {unit}
+        {t('av {target} {unit}', { target: formatWhole(target), unit })}
       </span>
       <span className="ml-auto font-semibold">{leftLabel(eaten, target, unit === 'g' ? ' g' : '')}</span>
     </div>
@@ -34,7 +35,7 @@ export function DayCard({ eaten, targets, trainingDay, proteinOnly }: DayCardPro
   if (proteinOnly) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
-        <p className="font-semibold">Protein</p>
+        <p className="font-semibold">{t('Protein')}</p>
         <Headline eaten={eaten.protein} target={targets.protein} unit="g" />
         <Bar value={eaten.protein} target={targets.protein} className="bg-plate-blue" />
       </div>
@@ -46,7 +47,7 @@ export function DayCard({ eaten, targets, trainingDay, proteinOnly }: DayCardPro
     { label: 'Protein', value: eaten.protein, target: targets.protein, color: 'bg-plate-blue' },
     { label: 'Kolhydrater', value: eaten.carbs, target: targets.carbs, color: 'bg-plate-yellow' },
     { label: 'Fett', value: eaten.fat, target: targets.fat, color: 'bg-plate-red' },
-  ]
+  ] as const
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
@@ -55,7 +56,7 @@ export function DayCard({ eaten, targets, trainingDay, proteinOnly }: DayCardPro
       {macros.map((m) => (
         <div key={m.label} className="flex flex-col gap-1">
           <div className="flex justify-between">
-            <span className="font-semibold">{m.label}</span>
+            <span className="font-semibold">{t(m.label)}</span>
             <span>
               {formatWhole(m.value)} / {formatWhole(m.target)} g
             </span>

@@ -1,22 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseFoodDatabase, type FoodDatabase } from '../lib/foods.ts'
+import { getLanguage, type Language } from '../lib/i18n.ts'
 
 // Loaded once per visit and only when needed; the service worker has it on the phone for offline use.
-let request: Promise<FoodDatabase> | null = null
+let request: { language: Language; promise: Promise<FoodDatabase> } | null = null
 
-async function fetchDatabase(): Promise<FoodDatabase> {
+async function fetchDatabase(language: Language): Promise<FoodDatabase> {
   const response = await fetch('/data/livsmedel.json')
   if (!response.ok) throw new Error(`Food database answered ${response.status}`)
-  return parseFoodDatabase(await response.json())
+  return parseFoodDatabase(await response.json(), language)
 }
 
 function loadDatabase(): Promise<FoodDatabase> {
-  request ??= fetchDatabase().catch((error: unknown) => {
-    // Forget the failure, so the next try asks again.
-    request = null
-    throw error
-  })
-  return request
+  const language = getLanguage()
+  if (request?.language !== language) {
+    const promise = fetchDatabase(language).catch((error: unknown) => {
+      // Forget the failure, so the next try asks again.
+      request = null
+      throw error
+    })
+    request = { language, promise }
+  }
+  return request.promise
 }
 
 export type FoodDatabaseState = { database: FoodDatabase | null; failed: boolean; retry: () => void }

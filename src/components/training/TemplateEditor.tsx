@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
+import { t } from '../../lib/i18n.ts'
 import {
   REPS_LIMITS,
   REST_LIMITS,
@@ -60,11 +61,11 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
 
   return (
     <div className="flex flex-col gap-4">
-      <ScreenHeader title="Träning" onBack={onBack} />
+      <ScreenHeader title={t('Träning')} onBack={onBack} />
 
       <div className="flex flex-col gap-1">
         <label htmlFor={nameId} className="text-sm font-semibold text-muted">
-          Namn på schemat
+          {t('Namn på schemat')}
         </label>
         <input
           id={nameId}
@@ -80,9 +81,9 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
       </div>
 
       <div className="flex min-h-14 items-center justify-between rounded-2xl bg-surface px-4">
-        <span>Vila mellan set</span>
+        <span>{t('Vila mellan set')}</span>
         <SmallStepper
-          label="vila"
+          label={t('vila')}
           value={template.restSeconds}
           unit="s"
           step={REST_STEP}
@@ -106,7 +107,7 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
                   type="button"
                   onClick={() => save(moveExercise(template, index, index - 1))}
                   disabled={index === 0}
-                  aria-label={`Flytta upp ${exercise.name}`}
+                  aria-label={t('Flytta upp {name}', { name: exercise.name })}
                   className={iconButton}
                 >
                   <ChevronUpIcon className="size-5" />
@@ -115,7 +116,7 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
                   type="button"
                   onClick={() => save(moveExercise(template, index, index + 1))}
                   disabled={last}
-                  aria-label={`Flytta ner ${exercise.name}`}
+                  aria-label={t('Flytta ner {name}', { name: exercise.name })}
                   className={iconButton}
                 >
                   <ChevronDownIcon className="size-5" />
@@ -123,7 +124,7 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
                 <button
                   type="button"
                   onClick={() => save(removeTemplateExercise(template, index))}
-                  aria-label={`Ta bort ${exercise.name}`}
+                  aria-label={t('Ta bort {name}', { name: exercise.name })}
                   className={iconButton}
                 >
                   <CloseIcon className="size-5" />
@@ -131,14 +132,14 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <SmallStepper
-                  label="antal set"
+                  label={t('antal set')}
                   value={item.sets}
-                  unit="set"
+                  unit={t('set')}
                   step={1}
                   onChange={(sets) => save(updateExercise(template, index, { sets: clamp(sets, SETS_LIMITS) }))}
                 />
                 <SmallStepper
-                  label={exercise.kind === 'time' ? 'sekunder' : 'reps'}
+                  label={exercise.kind === 'time' ? t('sekunder') : 'reps'}
                   value={item.reps}
                   unit={exercise.kind === 'time' ? 's' : 'reps'}
                   step={exercise.kind === 'time' ? 5 : 1}
@@ -152,7 +153,7 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
                   aria-pressed={joined}
                   className={`flex min-h-11 items-center justify-center rounded-lg text-sm font-semibold ${joined ? 'bg-plate-yellow text-plate-black' : 'bg-bg'}`}
                 >
-                  {joined ? 'Superset med nästa' : 'Gör superset med nästa'}
+                  {joined ? t('Superset med nästa') : t('Gör superset med nästa')}
                 </button>
               )}
             </li>
@@ -161,7 +162,7 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
       </ol>
 
       <button type="button" onClick={() => setPicking(true)} className={`${secondaryButton} text-link`}>
-        Lägg till övning
+        {t('Lägg till övning')}
       </button>
 
       <button
@@ -170,14 +171,14 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
         disabled={template.exercises.length === 0}
         className={primaryButton}
       >
-        Starta pass
+        {t('Starta pass')}
       </button>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={copy} className={secondaryButton}>
-          Kopiera schemat
+          {t('Kopiera schemat')}
         </button>
         <button type="button" onClick={() => setConfirmDelete(true)} className={`${secondaryButton} text-plate-red`}>
-          Ta bort schemat
+          {t('Ta bort schemat')}
         </button>
       </div>
 
@@ -194,13 +195,13 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
       )}
 
       {confirmDelete && (
-        <Sheet title={`Ta bort ${template.name}?`} onClose={() => setConfirmDelete(false)}>
-          <p className="text-muted">Passen du redan har loggat från schemat ligger kvar.</p>
+        <Sheet title={t('Ta bort {name}?', { name: template.name })} onClose={() => setConfirmDelete(false)}>
+          <p className="text-muted">{t('Passen du redan har loggat från schemat ligger kvar.')}</p>
           <button type="button" onClick={remove} className={`${primaryButton} bg-plate-red`}>
-            Ta bort schemat
+            {t('Ta bort schemat')}
           </button>
           <button type="button" onClick={() => setConfirmDelete(false)} className={secondaryButton}>
-            Behåll det
+            {t('Behåll det')}
           </button>
         </Sheet>
       )}

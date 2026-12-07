@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { errorMessage, signInWithGoogle } from '../lib/auth.ts'
+import { t, type Language } from '../lib/i18n.ts'
 import { onPageRestored } from '../lib/pageRestore.ts'
 import { Barbell } from './Barbell.tsx'
+import { LanguagePicker } from './LanguagePicker.tsx'
 
 function GoogleLogo() {
   return (
@@ -14,7 +16,9 @@ function GoogleLogo() {
   )
 }
 
-export function LoginScreen({ redirectError }: { redirectError: string | null }) {
+type LoginScreenProps = { redirectError: string | null; language: Language; onLanguageChange: (language: Language) => void }
+
+export function LoginScreen({ redirectError, language, onLanguageChange }: LoginScreenProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(redirectError)
 
@@ -34,12 +38,13 @@ export function LoginScreen({ redirectError }: { redirectError: string | null })
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-[calc(2.75rem+env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(2.75rem+env(safe-area-inset-bottom))]">
+      <LanguagePicker value={language} onChange={onLanguageChange} />
       <div className="flex flex-1 flex-col justify-center gap-7">
         <Barbell />
         <div className="flex flex-col items-center gap-2.5 text-center">
           <h1 className="font-display text-7xl leading-none font-extrabold tracking-tight">Swolemate</h1>
-          <p className="max-w-70 text-lg text-muted">Träning och kost på samma ställe, för dig och gymgänget.</p>
+          <p className="max-w-70 text-lg text-muted">{t('Träning och kost på samma ställe, för dig och gymgänget.')}</p>
         </div>
       </div>
 
@@ -56,9 +61,9 @@ export function LoginScreen({ redirectError }: { redirectError: string | null })
           className="flex h-14.5 items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-surface text-lg font-semibold disabled:opacity-60"
         >
           <GoogleLogo />
-          {busy ? 'Öppnar Google…' : 'Fortsätt med Google'}
+          {busy ? t('Öppnar Google…') : t('Fortsätt med Google')}
         </button>
-        <p className="text-center text-sm text-muted">Dina pass och måltider sparas på ditt konto och syns bara för dig.</p>
+        <p className="text-center text-sm text-muted">{t('Dina pass och måltider sparas på ditt konto och syns bara för dig.')}</p>
       </div>
     </main>
   )

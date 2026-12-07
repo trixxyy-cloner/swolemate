@@ -4,6 +4,7 @@ import { useNow } from '../../hooks/useNow.ts'
 import { parseBodyDay, trend, trendAt, weightChange } from '../../lib/body.ts'
 import { addDays, dateKey, keyToTime, shortDate } from '../../lib/dates.ts'
 import { formatWhole } from '../../lib/foods.ts'
+import { decimal, t } from '../../lib/i18n.ts'
 import { parseMealDay } from '../../lib/meals.ts'
 import type { Profile } from '../../lib/profile.ts'
 import { dietStreak, mondayOf, trainingStreak, weekNumber, weekStats, weekSummary } from '../../lib/week.ts'
@@ -17,11 +18,11 @@ import { WeightSheet } from './WeightSheet.tsx'
 const WEEKS_IN_TABLE = 8
 
 function volumeComparison(volume: number, before: number, running: boolean): string {
-  const when = running ? 'samma tid förra veckan' : 'veckan innan'
-  if (before === 0) return volume === 0 ? 'Inga lyft än' : `Inget lyft ${when}`
+  const when = t(running ? 'samma tid förra veckan' : 'veckan innan')
+  if (before === 0) return volume === 0 ? t('Inga lyft än') : t('Inget lyft {when}', { when })
   const diff = Math.round(volume - before)
-  if (diff === 0) return `Lika mycket som ${when}`
-  return `${formatWhole(Math.abs(diff))} kg ${diff > 0 ? 'mer' : 'mindre'} än ${when}`
+  if (diff === 0) return t('Lika mycket som {when}', { when })
+  return t(diff > 0 ? '{kg} kg mer än {when}' : '{kg} kg mindre än {when}', { kg: formatWhole(Math.abs(diff)), when })
 }
 
 function Tile({ label, value, note, dark = false }: { label: string; value: string; note: string; dark?: boolean }) {
@@ -68,8 +69,8 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
   const dietDays = dietStreak(meals.items, today)
   const trainingWeeks = trainingStreak(workouts.items, today)
   const streaks = [
-    dietDays > 1 && `Du har loggat kost ${dietDays} dagar i rad.`,
-    trainingWeeks > 1 && `Du har tränat ${trainingWeeks} veckor i rad.`,
+    dietDays > 1 && t('Du har loggat kost {n} dagar i rad.', { n: dietDays }),
+    trainingWeeks > 1 && t('Du har tränat {n} veckor i rad.', { n: trainingWeeks }),
   ].filter((line) => line !== false)
   // Weeks from before the app was used say nothing.
   const tableWeeks = weeks.filter((w) => w.workouts > 0 || w.average || trendAt(points, addDays(w.monday, 6)))
@@ -82,19 +83,23 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
       <div className="flex items-end justify-between">
         <div className="flex flex-col gap-0.5">
           <p aria-live="polite" className="text-muted">
-            Vecka {weekNumber(monday)}, {shortDate(keyToTime(monday))} till {shortDate(keyToTime(addDays(monday, 6)))}
+            {t('Vecka {n}, {from} till {to}', {
+              n: weekNumber(monday),
+              from: shortDate(keyToTime(monday)),
+              to: shortDate(keyToTime(addDays(monday, 6))),
+            })}
           </p>
-          <h1 className="font-display text-title leading-none font-extrabold">Översikt</h1>
+          <h1 className="font-display text-title leading-none font-extrabold">{t('Översikt')}</h1>
         </div>
         <div className="flex gap-1">
-          <button type="button" onClick={() => openWeek(addDays(monday, -7))} aria-label="Förra veckan" className={weekButton}>
+          <button type="button" onClick={() => openWeek(addDays(monday, -7))} aria-label={t('Förra veckan')} className={weekButton}>
             <ChevronLeftIcon className="size-5" />
           </button>
           <button
             type="button"
             onClick={() => openWeek(addDays(monday, 7))}
             disabled={running}
-            aria-label="Nästa vecka"
+            aria-label={t('Nästa vecka')}
             className={weekButton}
           >
             <ChevronRightIcon className="size-5" />
@@ -109,17 +114,17 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
       <div className="grid grid-cols-2 gap-2.5">
         <Tile
           dark
-          label="Lyft totalt"
+          label={t('Lyft totalt')}
           value={`${formatWhole(stats.volume)} kg`}
           note={volumeComparison(stats.volume, stats.volumeBefore, running)}
         />
         {proteinOnly ? (
-          <Tile label="Träning" value={`${stats.workouts} pass`} note={running ? 'Hittills i veckan' : 'Hela veckan'} />
+          <Tile label={t('Träning')} value={t(stats.workouts === 1 ? '1 pass' : '{n} pass', { n: stats.workouts })} note={running ? t('Hittills i veckan') : t('Hela veckan')} />
         ) : (
           <Tile
-            label="Protein i snitt"
+            label={t('Protein i snitt')}
             value={stats.average ? `${formatWhole(stats.average.protein)} g` : '–'}
-            note={`Mål ${formatWhole(targets.protein)} g per dag`}
+            note={t('Mål {n} g per dag', { n: formatWhole(targets.protein) })}
           />
         )}
       </div>
@@ -134,7 +139,7 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
 
       {summary.length > 0 && (
         <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
-          <h2 className="font-display text-2xl font-bold">{running ? 'Veckan hittills' : 'Veckan i korthet'}</h2>
+          <h2 className="font-display text-2xl font-bold">{running ? t('Veckan hittills') : t('Veckan i korthet')}</h2>
           <ul className="flex flex-col gap-1">
             {summary.map((line) => (
               <li key={line}>{line}</li>
@@ -145,21 +150,21 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
 
       {tableWeeks.length > 1 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-display text-2xl font-bold">Vecka för vecka</h2>
+          <h2 className="font-display text-2xl font-bold">{t('Vecka för vecka')}</h2>
           <table className="w-full rounded-2xl bg-surface">
             <thead className="text-sm text-muted">
               <tr>
                 <th scope="col" className="py-2 pl-4 text-left font-semibold">
-                  Vecka
+                  {t('Vecka')}
                 </th>
                 <th scope="col" className={`${cell} font-semibold`}>
-                  Vikt
+                  {t('Vikt')}
                 </th>
                 <th scope="col" className={`${cell} font-semibold`}>
-                  {proteinOnly ? 'Protein' : 'Kcal'}
+                  {proteinOnly ? t('Protein') : 'Kcal'}
                 </th>
                 <th scope="col" className={`${cell} pr-4 font-semibold`}>
-                  Lyft, kg
+                  {t('Lyft, kg')}
                 </th>
               </tr>
             </thead>
@@ -175,13 +180,13 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
                           openWeek(week.monday)
                           window.scrollTo({ top: 0 })
                         }}
-                        aria-label={`Visa vecka ${weekNumber(week.monday)}`}
+                        aria-label={t('Visa vecka {n}', { n: weekNumber(week.monday) })}
                         className="flex min-h-11 min-w-11 items-center px-2 font-semibold text-link"
                       >
                         {weekNumber(week.monday)}
                       </button>
                     </th>
-                    <td className={cell}>{weight ? weight.average.toFixed(1).replace('.', ',') : '–'}</td>
+                    <td className={cell}>{weight ? decimal(weight.average.toFixed(1)) : '–'}</td>
                     <td className={cell}>
                       {week.average ? formatWhole(proteinOnly ? week.average.protein : week.average.kcal) : '–'}
                     </td>

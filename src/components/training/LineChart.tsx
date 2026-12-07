@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { t } from '../../lib/i18n.ts'
 import { chartAxis } from '../../lib/progress.ts'
 
 export type ChartPoint = { value: number; label: string; detail: string }
@@ -56,7 +57,7 @@ export function LineChart({ points, formatValue, formatTick, summary }: LineChar
             <span className="text-muted"> ({shown.detail})</span>
           </p>
         ) : (
-          <p className="text-sm text-muted">Tryck på grafen för att se ett pass.</p>
+          <p className="text-sm text-muted">{t('Tryck på grafen för att se ett pass.')}</p>
         )}
       </div>
       <svg

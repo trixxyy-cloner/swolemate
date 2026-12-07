@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { LIBRARY } from '../data/exercises.ts'
+import { library } from '../data/exercises.ts'
 import { parseCustomExercise, type Exercise } from '../lib/exercises.ts'
+import { getLanguage } from '../lib/i18n.ts'
 import { parseTemplate, type Template } from '../lib/templates.ts'
 import { parseWorkout, type Workout } from '../lib/workout.ts'
 import { useCollection } from './useCollection.ts'
@@ -29,7 +30,7 @@ export function useTraining(uid: string): Training {
       workouts: byNewest.filter((w) => w.finishedAt !== null),
       // Two unfinished ones can exist if two phones started a workout; the newest wins.
       active: byNewest.find((w) => w.finishedAt === null) ?? null,
-      exercises: [...LIBRARY, ...custom.items],
+      exercises: [...library(getLanguage()), ...custom.items],
       loading: templates.loading || workouts.loading || custom.loading,
     }
   }, [templates, workouts, custom])

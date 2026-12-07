@@ -1,5 +1,6 @@
 import { relativeDay, shortDate } from '../../lib/dates.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
+import { t } from '../../lib/i18n.ts'
 import { exerciseSessions, personalRecords, roundHalf } from '../../lib/progress.ts'
 import { formatKg, formatSets, type Workout } from '../../lib/workout.ts'
 import { LineChart, type ChartPoint } from './LineChart.tsx'
@@ -44,7 +45,7 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
   })
   const first = points[0]
   const last = points.at(-1)
-  const chartTitle = weighted ? 'Beräknat 1RM per pass, kg' : timed ? 'Längsta tid per pass, sekunder' : 'Flest reps per pass'
+  const chartTitle = weighted ? t('Beräknat 1RM per pass, kg') : timed ? t('Längsta tid per pass, sekunder') : t('Flest reps per pass')
   const format = weighted ? kg : unit
 
   return (
@@ -53,7 +54,7 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
       <div className="flex flex-col gap-0.5">
         <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
         <p className="text-muted">
-          {latest ? `${sessions.length} pass, senast ${relativeDay(latest.date, now)}` : 'Inte loggad än'}
+          {latest ? t(sessions.length === 1 ? '1 pass, senast {when}' : '{n} pass, senast {when}', { n: sessions.length, when: relativeDay(latest.date, now) }) : t('Inte loggad än')}
         </p>
       </div>
 
@@ -61,13 +62,13 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
         <div className="grid grid-cols-2 gap-2.5">
           {weighted ? (
             <>
-              <Tile label="Tyngsta lyft" value={`${formatKg(heaviest.weight)} × ${heaviest.reps}`} />
-              <Tile label="Beräknat 1RM" value={bestE1rm ? kg(roundHalf(bestE1rm.value)) : '–'} />
+              <Tile label={t('Tyngsta lyft')} value={`${formatKg(heaviest.weight)} × ${heaviest.reps}`} />
+              <Tile label={t('Beräknat 1RM')} value={bestE1rm ? kg(roundHalf(bestE1rm.value)) : '–'} />
             </>
           ) : (
             <>
-              <Tile label={timed ? 'Längsta tid' : 'Flest reps'} value={unit(Math.max(...points.map((p) => p.value)))} />
-              <Tile label="Pass" value={String(sessions.length)} />
+              <Tile label={timed ? t('Längsta tid') : t('Flest reps')} value={unit(Math.max(...points.map((p) => p.value)))} />
+              <Tile label={t('Antal pass')} value={String(sessions.length)} />
             </>
           )}
         </div>
@@ -80,16 +81,21 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
             points={points}
             formatValue={format}
             formatTick={formatKg}
-            summary={`${chartTitle}: från ${format(first.value)} till ${format(last.value)} på ${points.length} pass.`}
+            summary={t('{title}: från {from} till {to} på {n} pass.', {
+              title: chartTitle,
+              from: format(first.value),
+              to: format(last.value),
+              n: points.length,
+            })}
           />
         </section>
       ) : (
-        sessions.length === 1 && <p className="text-muted">Grafen kommer efter ditt andra pass med övningen.</p>
+        sessions.length === 1 && <p className="text-muted">{t('Grafen kommer efter ditt andra pass med övningen.')}</p>
       )}
 
       {sessions.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-display text-xl font-bold">Alla pass</h2>
+          <h2 className="font-display text-xl font-bold">{t('Alla pass')}</h2>
           <ul className="flex flex-col rounded-2xl bg-surface">
             {[...sessions].reverse().map((s) => (
               <li key={s.workoutId} className="flex flex-col border-b border-line px-4 py-2.5 last:border-b-0">
