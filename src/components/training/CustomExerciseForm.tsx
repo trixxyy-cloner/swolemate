@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { EQUIPMENT, MUSCLES, kindForEquipment, type Equipment, type Exercise, type Muscle } from '../../lib/exercises.ts'
-import { newId, saveCustomExercise } from '../../lib/trainingStore.ts'
+import { newId } from '../../lib/store.ts'
+import { saveCustomExercise } from '../../lib/trainingStore.ts'
 import { primaryButton, secondaryButton } from './ui.tsx'
 
 type CustomExerciseFormProps = {

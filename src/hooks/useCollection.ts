@@ -1,12 +1,12 @@
 import { collection, onSnapshot } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { db } from '../lib/firebase.ts'
-import type { TrainingCollection } from '../lib/trainingStore.ts'
+import type { CollectionName } from '../lib/store.ts'
 
 type Parse<T> = (id: string, data: unknown) => T | null
 
 /** A live list of one of the person's collections. `parse` must be a stable (module-level) function. */
-export function useCollection<T>(uid: string, name: TrainingCollection, parse: Parse<T>): { items: T[]; loading: boolean } {
+export function useCollection<T>(uid: string, name: CollectionName, parse: Parse<T>): { items: T[]; loading: boolean } {
   const [state, setState] = useState<{ items: T[]; loading: boolean }>({ items: [], loading: true })
 
   useEffect(
