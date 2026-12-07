@@ -126,3 +126,12 @@ export function StarIcon({ filled = false, ...props }: IconProps & { filled?: bo
     </Icon>
   )
 }
+
+/** The iPhone's share symbol, so people recognise the button to look for. */
+export function ShareIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2" />
+    </Icon>
+  )
+}

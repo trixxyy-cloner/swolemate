@@ -2,14 +2,17 @@ import type { User } from 'firebase/auth'
 import { Fragment, useEffect, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav.tsx'
 import { DietTab } from './components/diet/DietTab.tsx'
+import { InstallPopup } from './components/InstallPopup.tsx'
 import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
+import { OpenInBrowser } from './components/OpenInBrowser.tsx'
 import { ProfileScreen } from './components/ProfileScreen.tsx'
 import { OverviewTab } from './components/overview/OverviewTab.tsx'
 import { TrainingTab } from './components/training/TrainingTab.tsx'
 import { useAuth } from './hooks/useAuth.ts'
 import { useProfile } from './hooks/useProfile.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { isInAppBrowser, isStandalone } from './lib/browser.ts'
 import { readStoredLanguage, setLanguage, storeLanguage, type Language } from './lib/i18n.ts'
 import { readStoredTheme, storeTheme } from './lib/theme.ts'
 
@@ -32,15 +35,17 @@ function SignedOut({ error }: { error: string | null }) {
   useLanguage(language)
 
   return (
-    <LoginScreen
-      key={language}
-      redirectError={error}
-      language={language}
-      onLanguageChange={(next) => {
-        storeLanguage(next)
-        changeLanguage(next)
-      }}
-    />
+    <Fragment key={language}>
+      <LoginScreen
+        redirectError={error}
+        language={language}
+        onLanguageChange={(next) => {
+          storeLanguage(next)
+          changeLanguage(next)
+        }}
+      />
+      <InstallPopup />
+    </Fragment>
   )
 }
 
@@ -65,12 +70,14 @@ function SignedIn({ user }: { user: User }) {
         {tab === 'profil' && <ProfileScreen user={user} profile={profile} />}
       </main>
       {!(immersive && tab === 'traning') && <BottomNav tab={tab} onTabChange={setTab} />}
+      <InstallPopup />
     </Fragment>
   )
 }
 
 export default function App() {
   const state = useAuth()
+  if (!isStandalone() && isInAppBrowser(navigator.userAgent)) return <OpenInBrowser />
   if (state.status === 'loading') return <Loader />
   if (state.status === 'signedOut') return <SignedOut error={state.error} />
   return <SignedIn user={state.user} />
