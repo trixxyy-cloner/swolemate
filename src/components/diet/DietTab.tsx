@@ -1,0 +1,170 @@
+import { useState } from 'react'
+import { useCollection } from '../../hooks/useCollection.ts'
+import { useDiet } from '../../hooks/useDiet.ts'
+import { useNow } from '../../hooks/useNow.ts'
+import { addDays, dateKey } from '../../lib/dates.ts'
+import { deleteEntry, saveEntries, saveFavourite, saveTrainingDay } from '../../lib/dietStore.ts'
+import type { Food } from '../../lib/foods.ts'
+import {
+  DEFAULT_AMOUNT,
+  copyEntries,
+  foodItem,
+  isTrainingDay,
+  mealAt,
+  recentItems,
+  recipeItem,
+  type LogItem,
+  type Meal,
+  type MealEntry,
+} from '../../lib/meals.ts'
+import type { Profile } from '../../lib/profile.ts'
+import { newRecipe, type Recipe } from '../../lib/recipes.ts'
+import { newId } from '../../lib/store.ts'
+import { parseWorkout } from '../../lib/workout.ts'
+import { Loader } from '../Loader.tsx'
+import { DietHome } from './DietHome.tsx'
+import { FoodPicker } from './FoodPicker.tsx'
+import { LogSheet } from './LogSheet.tsx'
+import { MyFoods } from './MyFoods.tsx'
+import { RecipeEditor } from './RecipeEditor.tsx'
+
+type View = { kind: 'home' } | { kind: 'recipe'; recipe: Recipe } | { kind: 'foods' }
+
+/** What the amount sheet is open for. */
+type Logging = {
+  item: LogItem
+  food: Food | null
+  amount: number
+  meal: Meal
+  /** Fixed when the sheet opens, so a change saved just after midnight stays on its own day. */
+  date: string
+  /** Set when something already logged is changed. */
+  entry: MealEntry | null
+}
+
+export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
+  const diet = useDiet(uid)
+  const workouts = useCollection(uid, 'workouts', parseWorkout)
+  const now = useNow(60_000)
+  const today = dateKey(now)
+  const [view, setView] = useState<View>({ kind: 'home' })
+  // Null follows today, also past midnight.
+  const [chosenDate, setChosenDate] = useState<string | null>(null)
+  const [pickingFor, setPickingFor] = useState<Meal | null>(null)
+  const [logging, setLogging] = useState<Logging | null>(null)
+
+  const { proteinOnly } = profile
+  const date = chosenDate ?? today
+  const day = diet.days.find((d) => d.date === date)
+  const trainingDay = isTrainingDay(date, day, workouts.items)
+
+  if (diet.loading || workouts.loading) return <Loader />
+
+  const home = () => setView({ kind: 'home' })
+  const findFood = (id: string) => diet.foods.find((f) => f.id === id) ?? null
+
+  function addAgain(entry: MealEntry) {
+    // Own foods and recipes may have been corrected since; what was logged is the fallback.
+    const food = findFood(entry.refId)
+    const recipe = diet.recipes.find((r) => r.id === entry.refId && r.ingredients.length > 0)
+    const item = food ? foodItem(food) : recipe ? recipeItem(recipe, diet.foods) : entry
+    setLogging({ item, food, amount: entry.amount, meal: mealAt(Date.now()), date, entry: null })
+  }
+
+  function log({ item, entry, date: logDate }: Logging, amount: number, meal: Meal) {
+    saveEntries(uid, logDate, [
+      {
+        id: entry?.id ?? newId(uid, 'meals'),
+        kind: item.kind,
+        refId: item.refId,
+        name: item.name,
+        per: item.per,
+        meal,
+        amount,
+        createdAt: entry?.createdAt ?? Date.now(),
+      },
+    ])
+    setLogging(null)
+    setPickingFor(null)
+  }
+
+  function copyDayBefore(meal: Meal | null) {
+    const source = diet.days.find((d) => d.date === addDays(date, -1))
+    if (source) saveEntries(uid, date, copyEntries(source, meal, Date.now()))
+  }
+
+  function favouriteOf(food: Food | null) {
+    if (!food) return null
+    // The stored copy knows the current state; a database food that is no favourite has none.
+    const current = findFood(food.id) ?? { ...food, favourite: false }
+    return { on: current.favourite, toggle: () => saveFavourite(uid, current, !current.favourite) }
+  }
+
+  if (view.kind === 'recipe') {
+    return <RecipeEditor uid={uid} initial={view.recipe} foods={diet.foods} proteinOnly={proteinOnly} onBack={home} />
+  }
+
+  if (view.kind === 'foods') {
+    return <MyFoods uid={uid} foods={diet.foods} proteinOnly={proteinOnly} backLabel="Kost" onBack={home} />
+  }
+
+  const changing = logging?.entry
+
+  return (
+    <>
+      <DietHome
+        diet={diet}
+        profile={profile}
+        date={date}
+        today={today}
+        trainingDay={trainingDay}
+        onDateChange={(next) => setChosenDate(next === today ? null : next)}
+        onToggleTrainingDay={() => saveTrainingDay(uid, date, !trainingDay)}
+        onAdd={(meal) => setPickingFor(meal ?? mealAt(Date.now()))}
+        onAddAgain={addAgain}
+        onEditEntry={(entry) =>
+          setLogging({ item: entry, food: findFood(entry.refId), amount: entry.amount, meal: entry.meal, date, entry })
+        }
+        onCopyDayBefore={copyDayBefore}
+        onOpenRecipe={(recipe) => setView({ kind: 'recipe', recipe })}
+        onNewRecipe={() => setView({ kind: 'recipe', recipe: newRecipe(newId(uid, 'recipes'), Date.now()) })}
+        onOpenFoods={() => setView({ kind: 'foods' })}
+      />
+
+      {pickingFor && (
+        <FoodPicker
+          uid={uid}
+          title="Lägg till mat"
+          foods={diet.foods}
+          recipes={diet.recipes}
+          proteinOnly={proteinOnly}
+          onClose={() => setPickingFor(null)}
+          onPick={({ item, food }) => {
+            const last = recentItems(diet.days, Infinity).find((e) => e.refId === item.refId)
+            setLogging({ item, food, amount: last?.amount ?? DEFAULT_AMOUNT[item.kind], meal: pickingFor, date, entry: null })
+          }}
+        />
+      )}
+
+      {logging && (
+        <LogSheet
+          item={logging.item}
+          initialAmount={logging.amount}
+          initialMeal={logging.meal}
+          proteinOnly={proteinOnly}
+          favourite={favouriteOf(logging.food)}
+          onSave={(amount, meal) => log(logging, amount, meal)}
+          onDelete={
+            changing
+              ? () => {
+                  deleteEntry(uid, logging.date, changing.id)
+                  setLogging(null)
+                }
+              : undefined
+          }
+          onClose={() => setLogging(null)}
+        />
+      )}
+    </>
+  )
+}

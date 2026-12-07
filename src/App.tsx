@@ -1,6 +1,7 @@
 import type { User } from 'firebase/auth'
 import { useEffect, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav.tsx'
+import { DietTab } from './components/diet/DietTab.tsx'
 import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
 import { PlaceholderScreen } from './components/PlaceholderScreen.tsx'
@@ -29,7 +30,7 @@ function SignedIn({ user }: { user: User }) {
     <>
       <main className="mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
         {tab === 'traning' && <TrainingTab uid={user.uid} onImmersiveChange={setImmersive} />}
-        {tab === 'kost' && <PlaceholderScreen title="Kost" text="Här loggar du det du äter." />}
+        {tab === 'kost' && <DietTab uid={user.uid} profile={profile} />}
         {tab === 'oversikt' && (
           <PlaceholderScreen title="Översikt" text="Här ser du veckan: vikt, kalorier och träning." />
         )}

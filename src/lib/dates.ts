@@ -45,3 +45,21 @@ export function todayLabel(now: number): string {
   const text = new Date(now).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
+
+/** The local calendar day as "2026-12-07", used as the id of a day's meals. */
+export function dateKey(time: number): string {
+  const d = new Date(time)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** Noon of that day: far enough from midnight that a daylight saving switch never changes the date. */
+export function keyToTime(key: string): number {
+  return new Date(`${key}T12:00:00`).getTime()
+}
+
+export function addDays(key: string, days: number): string {
+  const d = new Date(keyToTime(key))
+  d.setDate(d.getDate() + days)
+  return dateKey(d.getTime())
+}

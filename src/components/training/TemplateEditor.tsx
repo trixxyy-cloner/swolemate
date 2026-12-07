@@ -14,7 +14,8 @@ import {
   updateExercise,
   type Template,
 } from '../../lib/templates.ts'
-import { deleteTemplate, newId, saveTemplate } from '../../lib/trainingStore.ts'
+import { newId } from '../../lib/store.ts'
+import { deleteTemplate, saveTemplate } from '../../lib/trainingStore.ts'
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon } from '../icons.tsx'
 import { ExercisePicker } from './ExercisePicker.tsx'
 import { ScreenHeader, Sheet, SmallStepper, primaryButton, secondaryButton } from './ui.tsx'

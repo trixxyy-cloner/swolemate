@@ -1,10 +1,13 @@
 import type { User } from 'firebase/auth'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useFoods } from '../hooks/useDiet.ts'
 import { signOut } from '../lib/auth.ts'
 import { LIMITS, saveProfile, type Profile, type Targets } from '../lib/profile.ts'
 import { storeTheme, type ThemeChoice } from '../lib/theme.ts'
 import { GoalRow } from './GoalRow.tsx'
+import { SourcesSheet } from './SourcesSheet.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
+import { MyFoods } from './diet/MyFoods.tsx'
 
 type ProfileScreenProps = { user: User; profile: Profile }
 
@@ -24,6 +27,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function ProfileScreen({ user, profile }: ProfileScreenProps) {
   const uid = user.uid
+  const { foods, loading } = useFoods(uid)
+  const [showFoods, setShowFoods] = useState(false)
+  const [showSources, setShowSources] = useState(false)
   const saveTarget = (key: keyof Targets) => (value: number | null) => {
     if (value !== null) save(uid, { targets: { [key]: value } })
   }
@@ -32,6 +38,14 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
     storeTheme(theme)
     save(uid, { theme })
   }
+
+  if (showFoods) {
+    return (
+      <MyFoods uid={uid} foods={foods} proteinOnly={profile.proteinOnly} backLabel="Profil" onBack={() => setShowFoods(false)} />
+    )
+  }
+
+  const contentRow = 'flex min-h-14 w-full items-center justify-between gap-3 border-b border-line px-4 text-left last:border-b-0'
 
   return (
     <div className="flex flex-col gap-4">
@@ -86,6 +100,18 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
         <ThemePicker value={profile.theme} onChange={changeTheme} />
       </Section>
 
+      <Section title="Mitt innehåll">
+        <div className="rounded-2xl bg-surface">
+          <button type="button" onClick={() => setShowFoods(true)} className={contentRow}>
+            Mina livsmedel
+            {!loading && <span className="text-muted">{foods.length} {foods.length === 1 ? 'sparat' : 'sparade'}</span>}
+          </button>
+          <button type="button" onClick={() => setShowSources(true)} className={contentRow}>
+            Källor för näringsdata
+          </button>
+        </div>
+      </Section>
+
       <button
         type="button"
         onClick={() => void signOut()}
@@ -93,6 +119,8 @@ export function ProfileScreen({ user, profile }: ProfileScreenProps) {
       >
         Logga ut
       </button>
+
+      {showSources && <SourcesSheet onClose={() => setShowSources(false)} />}
     </div>
   )
 }

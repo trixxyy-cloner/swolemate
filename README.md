@@ -10,6 +10,8 @@ Training and diet tracking PWA for me and my gym friends. React + Vite + Tailwin
 
 Checks: `npm run lint`, `npm test`, `npm run build`.
 
+Food data: `npm run fetch-foods` downloads Livsmedelsverket's database (CC BY 4.0) into `public/data/livsmedel.json`. Run it when they publish a new version.
+
 Design and plans: `docs/superpowers/`.
 
 ## Deploy (Vercel + Firebase, one-time)
