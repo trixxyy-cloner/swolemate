@@ -20,6 +20,26 @@ export const EN = {
   'För många försök. Vänta en stund och försök igen.': 'Too many attempts. Wait a while and try again.',
   'Inloggningen misslyckades. Försök igen.': 'Sign-in failed. Try again.',
 
+  // Install
+  'Installera Swolemate': 'Install Swolemate',
+  'Gratis, utan App Store. Öppnas i helskärm och ligger bland dina appar.':
+    'Free, no App Store needed. Opens in full screen and sits with your other apps.',
+  'Installera appen': 'Install the app',
+  'Tryck på': 'Tap',
+  Dela: 'Share',
+  '(syns den inte, tryck först på ⋯)': "(if you can't see it, first tap ⋯)",
+  Välj: 'Choose',
+  'Lägg till på hemskärmen': 'Add to Home Screen',
+  'Öppna appen från hemskärmen': 'Open the app from the home screen',
+  'Öppna webbläsarens meny ⋮ och välj Installera app eller Lägg till på startskärmen.':
+    "Open the browser's menu ⋮ and choose Install app or Add to Home screen.",
+  'Inte nu': 'Not now',
+  'Öppna i {browser}': 'Open in {browser}',
+  'Länken öppnades inne i en annan app. För att logga in och installera Swolemate behöver den öppnas i {browser}.':
+    'The link opened inside another app. To sign in and install Swolemate, it needs to be opened in {browser}.',
+  'Fungerar inte knappen? Tryck på ⋮ eller ⋯ i hörnet och välj att öppna i webbläsaren.':
+    'Button not working? Tap ⋮ or ⋯ in the corner and choose to open in the browser.',
+
   // Shared
   Stäng: 'Close',
   Spara: 'Save',
