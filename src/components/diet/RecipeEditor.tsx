@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { deleteRecipe, saveRecipe } from '../../lib/dietStore.ts'
+import { deleteRecipe, saveFood, saveRecipe } from '../../lib/dietStore.ts'
 import { formatWhole, type Food } from '../../lib/foods.ts'
 import { AMOUNT_LIMITS, DEFAULT_AMOUNT } from '../../lib/meals.ts'
 import { RECIPE_PORTIONS, addIngredient, recipePerPortion, type Recipe } from '../../lib/recipes.ts'
@@ -8,6 +8,7 @@ import { GoalRow } from '../GoalRow.tsx'
 import { CloseIcon } from '../icons.tsx'
 import { ScreenHeader, Sheet, SmallStepper, primaryButton, secondaryButton } from '../training/ui.tsx'
 import { FoodPicker } from './FoodPicker.tsx'
+import { ScanScreen } from './ScanScreen.tsx'
 
 type RecipeEditorProps = {
   uid: string
@@ -25,6 +26,7 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
   const [recipe, setRecipe] = useState(initial)
   const [nameDraft, setNameDraft] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
+  const [scanning, setScanning] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const perPortion = recipePerPortion(recipe, foods)
 
@@ -138,6 +140,24 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
           onPick={({ food }) => {
             if (food) save(addIngredient(recipe, food, DEFAULT_AMOUNT.food))
             setPicking(false)
+          }}
+          onScan={() => {
+            setPicking(false)
+            setScanning(true)
+          }}
+        />
+      )}
+
+      {scanning && (
+        <ScanScreen
+          uid={uid}
+          foods={foods}
+          proteinOnly={proteinOnly}
+          onClose={() => setScanning(false)}
+          onFound={(food) => {
+            if (!foods.some((f) => f.id === food.id)) saveFood(uid, food)
+            save(addIngredient(recipe, food, DEFAULT_AMOUNT.food))
+            setScanning(false)
           }}
         />
       )}

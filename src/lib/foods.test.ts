@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { parseFood, parseFoodDatabase, readFoodForm, scale, searchFoods, sum, type Food } from './foods.ts'
+import { foodFromProduct, parseFood, parseFoodDatabase, readFoodForm, scale, searchFoods, sum, type Food } from './foods.ts'
 
 const per100 = { kcal: 100, protein: 10, carbs: 5, fat: 2 }
-const food = (id: string, name: string): Food => ({ id, name, per100, source: 'slv', favourite: false, createdAt: 0 })
+const food = (id: string, name: string): Food => ({ id, name, per100, source: 'slv', favourite: false, createdAt: 0, barcode: null, packageGrams: null })
 
 describe('scale and sum', () => {
   it('scales nutrients by a factor', () => {
@@ -46,8 +46,8 @@ describe('searchFoods', () => {
 
 describe('parseFood', () => {
   it('reads a stored food', () => {
-    const data = { name: ' Kvarg ', per100, source: 'custom', favourite: true, createdAt: 5 }
-    expect(parseFood('a', data)).toEqual({ id: 'a', name: 'Kvarg', per100, source: 'custom', favourite: true, createdAt: 5 })
+    const data = { name: ' Kvarg ', per100, source: 'custom', favourite: true, createdAt: 5, barcode: null, packageGrams: null }
+    expect(parseFood('a', data)).toEqual({ id: 'a', name: 'Kvarg', per100, source: 'custom', favourite: true, createdAt: 5, barcode: null, packageGrams: null })
   })
 
   it('rejects a food without a name or with broken nutrients', () => {
@@ -58,12 +58,31 @@ describe('parseFood', () => {
   })
 })
 
+describe('foodFromProduct', () => {
+  const product = { name: 'Kvarg', per100, packageGrams: 500 }
+
+  it('makes a food that is stored and read back unchanged', () => {
+    const food = foodFromProduct('7310865004703', product, 9)
+    expect(food).toMatchObject({ id: 'off-7310865004703', source: 'off', barcode: '7310865004703', packageGrams: 500 })
+    expect(parseFood(food!.id, food)).toEqual(food)
+  })
+
+  it('refuses a product without a name or with a missing value', () => {
+    expect(foodFromProduct('7310865004703', { ...product, name: '' }, 9)).toBeNull()
+    expect(foodFromProduct('7310865004703', { ...product, per100: { ...per100, carbs: null } }, 9)).toBeNull()
+  })
+
+  it('still reads foods saved before barcodes existed', () => {
+    expect(parseFood('a', { name: 'Kvarg', per100 })).toMatchObject({ barcode: null, packageGrams: null })
+  })
+})
+
 describe('parseFoodDatabase', () => {
   it('turns rows into foods and skips broken ones', () => {
     const db = parseFoodDatabase({ version: '2026-06-29', foods: [[7, 'Banan', 94, 1.1, 20.4, 0.3], ['x'], null] })
     expect(db.version).toBe('2026-06-29')
     expect(db.foods).toEqual([
-      { id: 'slv-7', name: 'Banan', per100: { kcal: 94, protein: 1.1, carbs: 20.4, fat: 0.3 }, source: 'slv', favourite: false, createdAt: 0 },
+      { id: 'slv-7', name: 'Banan', per100: { kcal: 94, protein: 1.1, carbs: 20.4, fat: 0.3 }, source: 'slv', favourite: false, createdAt: 0, barcode: null, packageGrams: null },
     ])
   })
 

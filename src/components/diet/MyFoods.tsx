@@ -71,7 +71,7 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
             )
             return (
               <li key={food.id} className="flex items-center border-b border-line pr-2 last:border-b-0">
-                {food.source === 'custom' ? (
+                {food.source !== 'slv' ? (
                   <button
                     type="button"
                     onClick={() => setEditing(food)}
