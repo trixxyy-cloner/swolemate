@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { Product } from '../../lib/barcode.ts'
 import { saveFood } from '../../lib/dietStore.ts'
 import { readFoodForm, type Food, type FoodFormValues } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { formatGoal } from '../../lib/profile.ts'
 import { newId } from '../../lib/store.ts'
 import { primaryButton, secondaryButton } from '../training/ui.tsx'
@@ -74,7 +75,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <label htmlFor={`${id}-name`} className="text-sm font-semibold text-muted">
-        Namn
+        {t('Namn')}
       </label>
       <input
         id={`${id}-name`}
@@ -84,11 +85,11 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
         className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
       />
 
-      <h2 className="text-sm font-semibold text-muted">Innehåll per 100 g</h2>
+      <h2 className="text-sm font-semibold text-muted">{t('Innehåll per 100 g')}</h2>
       <div className="rounded-2xl bg-surface">
         {FIELDS.map(({ key, label, unit }) => (
           <div key={key} className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 last:border-b-0">
-            <label htmlFor={`${id}-${key}`}>{label}</label>
+            <label htmlFor={`${id}-${key}`}>{t(label)}</label>
             <span className="flex items-center gap-1.5">
               <input
                 id={`${id}-${key}`}
@@ -110,10 +111,10 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
         </p>
       )}
       <button type="submit" className={primaryButton}>
-        Spara livsmedlet
+        {t('Spara livsmedlet')}
       </button>
       <button type="button" onClick={onCancel} className={secondaryButton}>
-        Tillbaka
+        {t('Tillbaka')}
       </button>
     </form>
   )

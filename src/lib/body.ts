@@ -1,4 +1,5 @@
 import { addDays } from './dates.ts'
+import { decimal } from './i18n.ts'
 import { LIMITS } from './profile.ts'
 import { isRecord } from './templates.ts'
 
@@ -62,23 +63,23 @@ export function weightChange(points: TrendPoint[], date: string): number | null 
   return now && before ? round1(now.average - before.average) : null
 }
 
-export type LatestMeasure = { key: Measure; value: number; change: number | null; date: string }
+export type LatestMeasure = { key: Measure; label: (typeof MEASURES)[number]['label']; value: number; change: number | null; date: string }
 
 export function latestMeasures(days: BodyDay[]): LatestMeasure[] {
   const newest = [...days].sort((a, b) => b.date.localeCompare(a.date))
-  return MEASURES.flatMap(({ key }) => {
+  return MEASURES.flatMap(({ key, label }) => {
     const [latest, before] = newest.flatMap(({ date, measures }) => {
       const value = measures[key]
       return value === undefined ? [] : [{ date, value }]
     })
     if (!latest) return []
-    return [{ key, value: latest.value, change: before ? round1(latest.value - before.value) : null, date: latest.date }]
+    return [{ key, label, value: latest.value, change: before ? round1(latest.value - before.value) : null, date: latest.date }]
   })
 }
 
 /** "82,4" */
 export function formatDecimal(n: number): string {
-  return String(round1(n)).replace('.', ',')
+  return decimal(round1(n))
 }
 
 /** "+0,3", "−1,2" or "±0" */

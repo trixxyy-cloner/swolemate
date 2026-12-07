@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 export const MUSCLES = ['Bröst', 'Rygg', 'Axlar', 'Ben', 'Biceps', 'Triceps', 'Mage', 'Kondition'] as const
 export type Muscle = (typeof MUSCLES)[number]
 
@@ -34,7 +35,7 @@ export function findExercise(list: Exercise[], id: string): Exercise {
   return (
     list.find((e) => e.id === id) ?? {
       id,
-      name: 'Okänd övning',
+      name: t('Okänd övning'),
       muscle: 'Kondition',
       equipment: 'Övrigt',
       kind: 'weight',

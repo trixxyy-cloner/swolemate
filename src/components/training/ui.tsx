@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react'
+import { t } from '../../lib/i18n.ts'
 import { ChevronLeftIcon } from '../icons.tsx'
 
 export const primaryButton =
@@ -69,13 +70,13 @@ export function SmallStepper({ label, value, unit, step, onChange }: SmallSteppe
   const button = 'flex size-11 items-center justify-center rounded-lg bg-bg text-xl font-semibold'
   return (
     <div className="flex items-center gap-1.5">
-      <button type="button" onClick={() => onChange(value - step)} aria-label={`Minska ${label}`} className={button}>
+      <button type="button" onClick={() => onChange(value - step)} aria-label={t('Minska {what}', { what: label })} className={button}>
         −
       </button>
       <span className="min-w-14 text-center font-semibold">
         {value} {unit}
       </span>
-      <button type="button" onClick={() => onChange(value + step)} aria-label={`Öka ${label}`} className={button}>
+      <button type="button" onClick={() => onChange(value + step)} aria-label={t('Öka {what}', { what: label })} className={button}>
         +
       </button>
     </div>
@@ -96,7 +97,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col justify-end pt-16">
-      <button type="button" aria-label="Stäng" onClick={onClose} className="absolute inset-0 bg-black/50" />
+      <button type="button" aria-label={t('Stäng')} onClick={onClose} className="absolute inset-0 bg-black/50" />
       <div
         role="dialog"
         aria-modal="true"

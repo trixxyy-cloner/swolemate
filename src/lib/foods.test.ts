@@ -79,7 +79,7 @@ describe('foodFromProduct', () => {
 
 describe('parseFoodDatabase', () => {
   it('turns rows into foods and skips broken ones', () => {
-    const db = parseFoodDatabase({ version: '2026-06-29', foods: [[7, 'Banan', 94, 1.1, 20.4, 0.3], ['x'], null] })
+    const db = parseFoodDatabase({ version: '2026-06-29', foods: [[7, 'Banan', 94, 1.1, 20.4, 0.3], ['x'], null] }, 'sv')
     expect(db.version).toBe('2026-06-29')
     expect(db.foods).toEqual([
       { id: 'slv-7', name: 'Banan', per100: { kcal: 94, protein: 1.1, carbs: 20.4, fat: 0.3 }, source: 'slv', favourite: false, createdAt: 0, barcode: null, packageGrams: null },
@@ -87,7 +87,7 @@ describe('parseFoodDatabase', () => {
   })
 
   it('throws when the file is something else, so the screen can offer a retry', () => {
-    expect(() => parseFoodDatabase('<html>')).toThrow()
+    expect(() => parseFoodDatabase('<html>', 'sv')).toThrow()
   })
 })
 

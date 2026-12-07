@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useFoodDatabase } from '../../hooks/useFoodDatabase.ts'
 import { formatWhole, searchFoods, type Food } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { foodItem, recipeItem, type LogItem } from '../../lib/meals.ts'
 import { formatGoal } from '../../lib/profile.ts'
 import type { Recipe } from '../../lib/recipes.ts'
@@ -28,7 +29,7 @@ const MAX_RESULTS = 50
 
 function describe({ kind, per }: LogItem, proteinOnly: boolean): string {
   const protein = `${formatGoal(Math.round(per.protein * 10) / 10)} g protein`
-  const base = kind === 'food' ? 'per 100 g' : 'per portion'
+  const base = kind === 'food' ? t('per 100 g') : t('per portion')
   return proteinOnly ? `${protein} ${base}` : `${formatWhole(per.kcal)} kcal, ${protein} ${base}`
 }
 
@@ -90,11 +91,11 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
     <div className="fixed inset-0 z-30 overflow-y-auto bg-bg">
       <div className="mx-auto flex max-w-md flex-col gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-10">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-3xl font-extrabold">{creating ? 'Eget livsmedel' : title}</h1>
+          <h1 className="font-display text-3xl font-extrabold">{creating ? t('Eget livsmedel') : title}</h1>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Stäng"
+            aria-label={t('Stäng')}
             className="flex size-11 items-center justify-center rounded-full bg-surface"
           >
             <CloseIcon />
@@ -119,40 +120,40 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Sök, till exempel banan"
-              aria-label="Sök livsmedel"
+              placeholder={t('Sök, till exempel banan')}
+              aria-label={t('Sök livsmedel')}
               autoFocus
               className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
             />
 
             <button type="button" onClick={onScan} className={`${secondaryButton} gap-2`}>
               <BarcodeIcon className="size-5" />
-              Scanna streckkod
+              {t('Scanna streckkod')}
             </button>
 
-            <ResultList title="Mina recept" results={mine.recipes} proteinOnly={proteinOnly} onPick={onPick} />
-            <ResultList title="Mina livsmedel" results={mine.foods} proteinOnly={proteinOnly} onPick={onPick} />
-            <ResultList title="Livsmedelsverket" results={found} proteinOnly={proteinOnly} onPick={onPick} />
+            <ResultList title={t('Mina recept')} results={mine.recipes} proteinOnly={proteinOnly} onPick={onPick} />
+            <ResultList title={t('Mina livsmedel')} results={mine.foods} proteinOnly={proteinOnly} onPick={onPick} />
+            <ResultList title={t('Livsmedelsverket')} results={found} proteinOnly={proteinOnly} onPick={onPick} />
 
             {failed ? (
               <div className="flex flex-col gap-2">
-                <p className="text-muted">Livsmedelsverkets livsmedel gick inte att ladda.</p>
+                <p className="text-muted">{t('Livsmedelsverkets livsmedel gick inte att ladda.')}</p>
                 <button type="button" onClick={retry} className={`${secondaryButton} text-link`}>
-                  Försök igen
+                  {t('Försök igen')}
                 </button>
               </div>
             ) : searching && database === null ? (
-              <p className="text-muted">Laddar livsmedel …</p>
+              <p className="text-muted">{t('Laddar livsmedel …')}</p>
             ) : (
               nothing && (
                 <p className="text-muted">
-                  {searching ? 'Inget livsmedel heter så.' : 'Favoriter och egna livsmedel hamnar här.'}
+                  {searching ? t('Inget livsmedel heter så.') : t('Favoriter och egna livsmedel hamnar här.')}
                 </p>
               )
             )}
 
             <button type="button" onClick={() => setCreating(true)} className={`${secondaryButton} text-link`}>
-              Skapa eget livsmedel
+              {t('Skapa eget livsmedel')}
             </button>
           </>
         )}

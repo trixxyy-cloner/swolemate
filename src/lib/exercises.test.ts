@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { LIBRARY } from '../data/exercises.ts'
+import { library } from '../data/exercises.ts'
 import { findExercise, kindForEquipment, parseCustomExercise, searchExercises, type Exercise } from './exercises.ts'
+
+const LIBRARY = library('sv')
 
 const ex = (name: string, muscle: Exercise['muscle'] = 'Bröst'): Exercise => ({
   id: name,

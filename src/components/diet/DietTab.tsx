@@ -5,6 +5,7 @@ import { useNow } from '../../hooks/useNow.ts'
 import { addDays, dateKey } from '../../lib/dates.ts'
 import { deleteEntry, saveEntries, saveFavourite, saveFood, saveTrainingDay } from '../../lib/dietStore.ts'
 import type { Food } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import {
   DEFAULT_AMOUNT,
   copyEntries,
@@ -114,7 +115,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
   }
 
   if (view.kind === 'foods') {
-    return <MyFoods uid={uid} foods={diet.foods} proteinOnly={proteinOnly} backLabel="Kost" onBack={home} />
+    return <MyFoods uid={uid} foods={diet.foods} proteinOnly={proteinOnly} backLabel={t('Kost')} onBack={home} />
   }
 
   const changing = logging?.entry
@@ -144,7 +145,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
       {pickingFor && (
         <FoodPicker
           uid={uid}
-          title="Lägg till mat"
+          title={t('Lägg till mat')}
           foods={diet.foods}
           recipes={diet.recipes}
           proteinOnly={proteinOnly}

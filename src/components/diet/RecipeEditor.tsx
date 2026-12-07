@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { deleteRecipe, saveFood, saveRecipe } from '../../lib/dietStore.ts'
 import { formatWhole, type Food } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { AMOUNT_LIMITS, DEFAULT_AMOUNT } from '../../lib/meals.ts'
 import { RECIPE_PORTIONS, addIngredient, recipePerPortion, type Recipe } from '../../lib/recipes.ts'
 import { clamp } from '../../lib/templates.ts'
@@ -44,11 +45,11 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
 
   return (
     <div className="flex flex-col gap-4">
-      <ScreenHeader title="Kost" onBack={onBack} />
+      <ScreenHeader title={t('Kost')} onBack={onBack} />
 
       <div className="flex flex-col gap-1">
         <label htmlFor={nameId} className="text-sm font-semibold text-muted">
-          Namn på receptet
+          {t('Namn på receptet')}
         </label>
         <input
           id={nameId}
@@ -64,11 +65,11 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
       </div>
 
       <div className="flex min-h-14 items-center justify-between rounded-2xl bg-surface px-4">
-        <span>Räcker till</span>
+        <span>{t('Räcker till')}</span>
         <SmallStepper
-          label="antal portioner"
+          label={t('antal portioner')}
           value={recipe.portions}
-          unit="port."
+          unit={t('port.')}
           step={1}
           onChange={(portions) => save({ ...recipe, portions: clamp(portions, RECIPE_PORTIONS) })}
         />
@@ -76,7 +77,7 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
 
       {recipe.ingredients.length > 0 && (
         <section className="flex flex-col gap-1.5">
-          <h2 className="text-sm font-semibold text-muted">Ingredienser till hela receptet</h2>
+          <h2 className="text-sm font-semibold text-muted">{t('Ingredienser till hela receptet')}</h2>
           <ul className="rounded-2xl bg-surface">
             {recipe.ingredients.map((ingredient, index) => (
               <li key={`${ingredient.foodId}-${index}`} className="flex items-center border-b border-line pr-2 last:border-b-0">
@@ -95,7 +96,7 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
                 <button
                   type="button"
                   onClick={() => save({ ...recipe, ingredients: recipe.ingredients.filter((_, at) => at !== index) })}
-                  aria-label={`Ta bort ${ingredient.name}`}
+                  aria-label={t('Ta bort {name}', { name: ingredient.name })}
                   className="flex size-11 shrink-0 items-center justify-center"
                 >
                   <CloseIcon className="size-5" />
@@ -107,32 +108,35 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
       )}
 
       <button type="button" onClick={() => setPicking(true)} className={`${secondaryButton} text-link`}>
-        Lägg till ingrediens
+        {t('Lägg till ingrediens')}
       </button>
 
       {recipe.ingredients.length > 0 && (
         <div className="flex flex-col gap-0.5 rounded-2xl bg-hero p-5 text-chalk">
-          <p className="text-sm text-chalk-muted">En portion</p>
+          <p className="text-sm text-chalk-muted">{t('En portion')}</p>
           <p className="font-display text-4xl font-extrabold">
             {proteinOnly ? `${formatWhole(perPortion.protein)} g protein` : `${formatWhole(perPortion.kcal)} kcal`}
           </p>
           {!proteinOnly && (
             <p className="text-chalk-muted">
-              {formatWhole(perPortion.protein)} g protein, {formatWhole(perPortion.carbs)} g kolhydrater,{' '}
-              {formatWhole(perPortion.fat)} g fett
+              {t('{protein} g protein, {carbs} g kolhydrater, {fat} g fett', {
+                protein: formatWhole(perPortion.protein),
+                carbs: formatWhole(perPortion.carbs),
+                fat: formatWhole(perPortion.fat),
+              })}
             </p>
           )}
         </div>
       )}
 
       <button type="button" onClick={() => setConfirmDelete(true)} className={`${secondaryButton} text-plate-red`}>
-        Ta bort receptet
+        {t('Ta bort receptet')}
       </button>
 
       {picking && (
         <FoodPicker
           uid={uid}
-          title="Välj ingrediens"
+          title={t('Välj ingrediens')}
           foods={foods}
           recipes={[]}
           proteinOnly={proteinOnly}
@@ -163,8 +167,8 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
       )}
 
       {confirmDelete && (
-        <Sheet title={`Ta bort ${recipe.name}?`} onClose={() => setConfirmDelete(false)}>
-          <p className="text-muted">Det du redan har loggat ligger kvar.</p>
+        <Sheet title={t('Ta bort {name}?', { name: recipe.name })} onClose={() => setConfirmDelete(false)}>
+          <p className="text-muted">{t('Det du redan har loggat ligger kvar.')}</p>
           <button
             type="button"
             onClick={() => {
@@ -173,10 +177,10 @@ export function RecipeEditor({ uid, initial, foods, proteinOnly, onBack }: Recip
             }}
             className={`${primaryButton} bg-plate-red`}
           >
-            Ta bort receptet
+            {t('Ta bort receptet')}
           </button>
           <button type="button" onClick={() => setConfirmDelete(false)} className={secondaryButton}>
-            Behåll det
+            {t('Behåll det')}
           </button>
         </Sheet>
       )}

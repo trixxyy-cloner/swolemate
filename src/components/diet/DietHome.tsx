@@ -1,6 +1,7 @@
 import type { Diet } from '../../hooks/useDiet.ts'
 import { addDays, keyToTime, todayLabel } from '../../lib/dates.ts'
 import { formatWhole, sum, type Nutrients } from '../../lib/foods.ts'
+import { locale, t } from '../../lib/i18n.ts'
 import { MEALS, entryNutrients, formatAmount, recentItems, type Meal, type MealEntry } from '../../lib/meals.ts'
 import type { Profile } from '../../lib/profile.ts'
 import type { Recipe } from '../../lib/recipes.ts'
@@ -48,7 +49,7 @@ export function DietHome({
   const { proteinOnly } = profile
   const entries = diet.days.find((d) => d.date === date)?.entries ?? []
   const dayBefore = diet.days.find((d) => d.date === addDays(date, -1))?.entries ?? []
-  const copyLabel = date === today ? 'Samma som igår' : 'Samma som dagen innan'
+  const copyLabel = date === today ? t('Samma som igår') : t('Samma som dagen innan')
   const recent = recentItems(diet.days, 10)
   const total = (n: Nutrients) => (proteinOnly ? `${formatWhole(n.protein)} g protein` : `${formatWhole(n.kcal)} kcal`)
 
@@ -58,7 +59,7 @@ export function DietHome({
     <div className="flex flex-col gap-4.5">
       <div className="flex flex-col gap-0.5">
         <div className="-ml-3 flex items-center">
-          <button type="button" onClick={() => onDateChange(addDays(date, -1))} aria-label="Dagen innan" className={dayButton}>
+          <button type="button" onClick={() => onDateChange(addDays(date, -1))} aria-label={t('Dagen innan')} className={dayButton}>
             <ChevronLeftIcon className="size-5" />
           </button>
           <p aria-live="polite" className="text-muted">
@@ -68,28 +69,28 @@ export function DietHome({
             type="button"
             onClick={() => onDateChange(addDays(date, 1))}
             disabled={date >= today}
-            aria-label="Dagen efter"
+            aria-label={t('Dagen efter')}
             className={dayButton}
           >
             <ChevronRightIcon className="size-5" />
           </button>
           {date !== today && (
             <button type="button" onClick={() => onDateChange(today)} className={`${linkButton} ml-auto`}>
-              Till idag
+              {t('Till idag')}
             </button>
           )}
         </div>
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-title leading-none font-extrabold">Kost</h1>
+          <h1 className="font-display text-title leading-none font-extrabold">{t('Kost')}</h1>
           {/* The day type only decides the calorie target. */}
           {!proteinOnly && (
             <button
               type="button"
               onClick={onToggleTrainingDay}
-              aria-label={trainingDay ? 'Träningsdag, byt till vilodag' : 'Vilodag, byt till träningsdag'}
+              aria-label={trainingDay ? t('Träningsdag, byt till vilodag') : t('Vilodag, byt till träningsdag')}
               className={`flex h-11 items-center rounded-full px-4 text-sm font-semibold ${trainingDay ? 'bg-hero text-chalk' : 'bg-surface'}`}
             >
-              {trainingDay ? 'Träningsdag' : 'Vilodag'}
+              {trainingDay ? t('Träningsdag') : t('Vilodag')}
             </button>
           )}
         </div>
@@ -105,20 +106,20 @@ export function DietHome({
       <div className="grid grid-cols-3 gap-2.5">
         <button type="button" onClick={onScan} className={`${primaryButton} col-span-2 gap-2.5`}>
           <BarcodeIcon />
-          Scanna
+          {t('Scanna')}
         </button>
         <button
           type="button"
           onClick={() => onAdd(null)}
           className="h-14 rounded-2xl border-2 border-ink bg-surface leading-tight font-semibold"
         >
-          Utan streckkod
+          {t('Utan streckkod')}
         </button>
       </div>
 
       {recent.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold text-muted">Lägg till igen</h2>
+          <h2 className="text-sm font-semibold text-muted">{t('Lägg till igen')}</h2>
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
             {recent.map((entry) => (
               <button
@@ -136,7 +137,7 @@ export function DietHome({
 
       {entries.length === 0 && dayBefore.length > 0 && (
         <button type="button" onClick={() => onCopyDayBefore(null)} className={secondaryButton}>
-          {copyLabel}, hela dagen
+          {t('{copy}, hela dagen', { copy: copyLabel })}
         </button>
       )}
 
@@ -146,14 +147,14 @@ export function DietHome({
         return (
           <section key={meal.id} className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl font-bold">{meal.label}</h2>
+              <h2 className="font-display text-2xl font-bold">{t(meal.label)}</h2>
               <span className="flex items-center gap-3">
                 {eaten.length > 0 && <span className="text-muted">{total(sum(eaten.map(entryNutrients)))}</span>}
                 {canCopy && (
                   <button
                     type="button"
                     onClick={() => onCopyDayBefore(meal.id)}
-                    aria-label={`${copyLabel}, ${meal.label.toLocaleLowerCase('sv')}`}
+                    aria-label={t('{copy}, {meal}', { copy: copyLabel, meal: t(meal.label).toLocaleLowerCase(locale()) })}
                     className={linkButton}
                   >
                     {copyLabel}
@@ -162,7 +163,7 @@ export function DietHome({
                 <button
                   type="button"
                   onClick={() => onAdd(meal.id)}
-                  aria-label={`Lägg till, ${meal.label.toLocaleLowerCase('sv')}`}
+                  aria-label={t('Lägg till, {meal}', { meal: t(meal.label).toLocaleLowerCase(locale()) })}
                   className="flex size-11 items-center justify-center rounded-xl bg-surface text-2xl font-semibold"
                 >
                   +
@@ -202,9 +203,9 @@ export function DietHome({
 
       <section className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-2xl font-bold">Mina recept</h2>
+          <h2 className="font-display text-2xl font-bold">{t('Mina recept')}</h2>
           <button type="button" onClick={onNewRecipe} className={linkButton}>
-            Nytt recept
+            {t('Nytt recept')}
           </button>
         </div>
         {diet.recipes.length > 0 && (
@@ -224,7 +225,7 @@ export function DietHome({
           </ul>
         )}
         <button type="button" onClick={onOpenFoods} className={secondaryButton}>
-          Mina livsmedel
+          {t('Mina livsmedel')}
         </button>
       </section>
     </div>

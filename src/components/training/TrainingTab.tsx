@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNow } from '../../hooks/useNow.ts'
 import { useTraining } from '../../hooks/useTraining.ts'
+import { t } from '../../lib/i18n.ts'
 import { newTemplate, type Template } from '../../lib/templates.ts'
 import { newId } from '../../lib/store.ts'
 import { deleteWorkout, saveTemplate, saveWorkout } from '../../lib/trainingStore.ts'
@@ -69,8 +70,8 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
     <>
       {renderView()}
       {pendingStart && active && (
-        <Sheet title="Du har redan ett pass igång" onClose={() => setPendingStart(null)}>
-          <p className="text-muted">{active.name} är inte avslutat.</p>
+        <Sheet title={t('Du har redan ett pass igång')} onClose={() => setPendingStart(null)}>
+          <p className="text-muted">{t('{name} är inte avslutat.', { name: active.name })}</p>
           <button
             type="button"
             onClick={() => {
@@ -79,7 +80,7 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
             }}
             className={primaryButton}
           >
-            Fortsätt det passet
+            {t('Fortsätt det passet')}
           </button>
           <button
             type="button"
@@ -90,7 +91,7 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
             }}
             className={`${secondaryButton} text-plate-red`}
           >
-            Släng det och starta nytt
+            {t('Släng det och starta nytt')}
           </button>
         </Sheet>
       )}
@@ -153,7 +154,7 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
           exercises={training.exercises}
           workouts={training.workouts}
           now={now}
-          backLabel={back.kind === 'home' ? 'Träning' : 'Passet'}
+          backLabel={back.kind === 'home' ? t('Träning') : t('Passet')}
           onBack={() => setView(back)}
         />
       )

@@ -20,10 +20,11 @@ async function getJson(url, attempts = 4) {
   }
 }
 
-async function listFoods() {
+/** sprak: 1 = Swedish, 2 = English. */
+async function listFoods(sprak) {
   const foods = []
   for (;;) {
-    const page = await getJson(`${API}?offset=${foods.length}&limit=500&sprak=1`)
+    const page = await getJson(`${API}?offset=${foods.length}&limit=500&sprak=${sprak}`)
     foods.push(...page.livsmedel)
     if (page.livsmedel.length === 0 || foods.length >= page._meta.totalRecords) return foods
   }
@@ -34,7 +35,8 @@ function nutrient(values, code, unit) {
   return typeof value === 'number' ? Math.round(value * 10) / 10 : null
 }
 
-const list = await listFoods()
+const list = await listFoods(1)
+const englishNames = new Map((await listFoods(2)).map((food) => [food.nummer, food.namn?.trim()]))
 const rows = []
 const skipped = []
 const queue = [...list]
@@ -50,7 +52,7 @@ async function work() {
     ]
     // A missing value is unknown, not zero, so such a food would log wrong numbers.
     if (row.includes(null)) skipped.push(food.namn)
-    else rows.push([food.nummer, food.namn.trim(), ...row])
+    else rows.push([food.nummer, food.namn.trim(), ...row, englishNames.get(food.nummer) ?? ''])
   }
 }
 await Promise.all(Array.from({ length: PARALLEL }, work))

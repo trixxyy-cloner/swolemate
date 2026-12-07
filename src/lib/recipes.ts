@@ -1,4 +1,5 @@
 import { parseNutrients, scale, sum, type Food, type Nutrients } from './foods.ts'
+import { t } from './i18n.ts'
 import { intIn, isRecord } from './templates.ts'
 
 /** Name and nutrients are kept with the ingredient, so the recipe works even if the food is deleted. */
@@ -9,7 +10,7 @@ export type Recipe = { id: string; name: string; portions: number; ingredients: 
 export const RECIPE_PORTIONS = [1, 50] as const
 
 export function newRecipe(id: string, now: number): Recipe {
-  return { id, name: 'Nytt recept', portions: 1, ingredients: [], createdAt: now }
+  return { id, name: t('Nytt recept'), portions: 1, ingredients: [], createdAt: now }
 }
 
 export function addIngredient(recipe: Recipe, food: Food, grams: number): Recipe {
@@ -40,7 +41,7 @@ export function parseRecipe(id: string, data: unknown): Recipe | null {
   const ingredients = Array.isArray(data.ingredients) ? data.ingredients.map(parseIngredient) : []
   return {
     id,
-    name: name || 'Namnlöst recept',
+    name: name || t('Namnlöst recept'),
     portions: intIn(data.portions, RECIPE_PORTIONS, 1),
     ingredients: ingredients.filter((i) => i !== null),
     createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { deleteFood, saveFavourite } from '../../lib/dietStore.ts'
 import { formatWhole, type Food } from '../../lib/foods.ts'
+import { t } from '../../lib/i18n.ts'
 import { formatGoal } from '../../lib/profile.ts'
 import { StarIcon } from '../icons.tsx'
 import { ScreenHeader, Sheet, primaryButton, secondaryButton } from '../training/ui.tsx'
@@ -21,17 +22,17 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
     }
     return (
       <div className="flex flex-col gap-4">
-        <ScreenHeader title="Mina livsmedel" onBack={close} />
-        <h1 className="font-display text-title leading-none font-extrabold">{food ? 'Ändra' : 'Nytt livsmedel'}</h1>
+        <ScreenHeader title={t('Mina livsmedel')} onBack={close} />
+        <h1 className="font-display text-title leading-none font-extrabold">{food ? t('Ändra') : t('Nytt livsmedel')}</h1>
         <FoodForm uid={uid} food={food} proteinOnly={proteinOnly} onSaved={close} onCancel={close} />
         {food && (
           <button type="button" onClick={() => setConfirmDelete(true)} className={`${secondaryButton} text-plate-red`}>
-            Ta bort livsmedlet
+            {t('Ta bort livsmedlet')}
           </button>
         )}
         {food && confirmDelete && (
-          <Sheet title={`Ta bort ${food.name}?`} onClose={() => setConfirmDelete(false)}>
-            <p className="text-muted">Det du redan har loggat och dina recept ändras inte.</p>
+          <Sheet title={t('Ta bort {name}?', { name: food.name })} onClose={() => setConfirmDelete(false)}>
+            <p className="text-muted">{t('Det du redan har loggat och dina recept ändras inte.')}</p>
             <button
               type="button"
               onClick={() => {
@@ -40,10 +41,10 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
               }}
               className={`${primaryButton} bg-plate-red`}
             >
-              Ta bort livsmedlet
+              {t('Ta bort livsmedlet')}
             </button>
             <button type="button" onClick={() => setConfirmDelete(false)} className={secondaryButton}>
-              Behåll det
+              {t('Behåll det')}
             </button>
           </Sheet>
         )}
@@ -54,9 +55,9 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={backLabel} onBack={onBack} />
-      <h1 className="font-display text-title leading-none font-extrabold">Mina livsmedel</h1>
+      <h1 className="font-display text-title leading-none font-extrabold">{t('Mina livsmedel')}</h1>
       {foods.length === 0 ? (
-        <p className="text-muted">Här samlas dina egna livsmedel och dina favoriter.</p>
+        <p className="text-muted">{t('Här samlas dina egna livsmedel och dina favoriter.')}</p>
       ) : (
         <ul className="flex flex-col rounded-2xl bg-surface">
           {foods.map((food) => {
@@ -65,7 +66,7 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
                 <span className="font-semibold">{food.name}</span>
                 <span className="text-sm text-muted">
                   {!proteinOnly && `${formatWhole(food.per100.kcal)} kcal, `}
-                  {formatGoal(food.per100.protein)} g protein per 100 g
+                  {formatGoal(food.per100.protein)} g protein {t('per 100 g')}
                 </span>
               </>
             )
@@ -86,7 +87,7 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
                   type="button"
                   onClick={() => saveFavourite(uid, food, !food.favourite)}
                   aria-pressed={food.favourite}
-                  aria-label={`Favorit: ${food.name}`}
+                  aria-label={t('Favorit: {name}', { name: food.name })}
                   className="flex size-11 shrink-0 items-center justify-center"
                 >
                   <StarIcon filled={food.favourite} className={`size-5.5 ${food.favourite ? 'text-plate-yellow' : 'text-muted'}`} />
@@ -97,7 +98,7 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
         </ul>
       )}
       <button type="button" onClick={() => setEditing('new')} className={`${secondaryButton} text-link`}>
-        Nytt livsmedel
+        {t('Nytt livsmedel')}
       </button>
     </div>
   )

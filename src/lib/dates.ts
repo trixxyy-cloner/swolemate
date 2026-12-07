@@ -1,6 +1,14 @@
+import { getLanguage, locale, t } from './i18n.ts'
+
 const DAY_MS = 24 * 60 * 60 * 1000
-const WEEKDAYS = ['söndags', 'måndags', 'tisdags', 'onsdags', 'torsdags', 'fredags', 'lördags']
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
+const WEEKDAYS = {
+  sv: ['i söndags', 'i måndags', 'i tisdags', 'i onsdags', 'i torsdags', 'i fredags', 'i lördags'],
+  en: ['last Sunday', 'last Monday', 'last Tuesday', 'last Wednesday', 'last Thursday', 'last Friday', 'last Saturday'],
+}
+const MONTHS = {
+  sv: ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}
 
 function startOfDay(time: number): number {
   const d = new Date(time)
@@ -11,13 +19,13 @@ function startOfDay(time: number): number {
 export function relativeDay(then: number, now: number): string {
   // Rounding absorbs the hour a daylight saving switch adds or removes.
   const days = Math.round((startOfDay(now) - startOfDay(then)) / DAY_MS)
-  if (days <= 0) return 'idag'
-  if (days === 1) return 'igår'
+  if (days <= 0) return t('idag')
+  if (days === 1) return t('igår')
   const date = new Date(then)
-  if (days < 7) return `i ${WEEKDAYS[date.getDay()]}`
+  if (days < 7) return WEEKDAYS[getLanguage()][date.getDay()]!
   if (days < 28) {
     const weeks = Math.floor(days / 7)
-    return weeks === 1 ? 'för 1 vecka sedan' : `för ${weeks} veckor sedan`
+    return weeks === 1 ? t('för 1 vecka sedan') : t('för {n} veckor sedan', { n: weeks })
   }
   return shortDate(then)
 }
@@ -25,7 +33,7 @@ export function relativeDay(then: number, now: number): string {
 /** "3 dec" */
 export function shortDate(time: number): string {
   const date = new Date(time)
-  return `${date.getDate()} ${MONTHS[date.getMonth()]}`
+  return `${date.getDate()} ${MONTHS[getLanguage()][date.getMonth()]}`
 }
 
 /** Monday 00:00 of the week `now` falls in. */
@@ -40,9 +48,9 @@ export function workoutsThisWeek(workouts: { startedAt: number; finishedAt: numb
   return workouts.filter((w) => w.finishedAt !== null && w.startedAt >= start).length
 }
 
-/** Today's date the Swedish way: "Söndag 6 december". */
+/** "Söndag 6 december" */
 export function todayLabel(now: number): string {
-  const text = new Date(now).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })
+  const text = new Date(now).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 

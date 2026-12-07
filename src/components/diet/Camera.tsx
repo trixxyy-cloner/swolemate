@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { readBarcode } from '../../lib/barcode.ts'
+import { t, type TextKey } from '../../lib/i18n.ts'
 import { createDetector } from '../../lib/scanner.ts'
 
 type CameraProps = {
@@ -9,7 +10,7 @@ type CameraProps = {
 
 type CameraState = 'starting' | 'on' | 'denied' | 'unsupported'
 
-const MESSAGES: Record<CameraState, string> = {
+const MESSAGES: Record<CameraState, TextKey> = {
   starting: 'Startar kameran …',
   on: 'Rikta kameran mot streckkoden',
   denied: 'Appen kommer inte åt kameran. Tillåt den i telefonens inställningar, eller skriv siffrorna här nedanför.',
@@ -99,7 +100,7 @@ export function Camera({ onCode }: CameraProps) {
         role="status"
         className={`px-8 text-center text-chalk ${state === 'on' ? 'absolute inset-x-0 bottom-8 text-shadow-md' : 'relative'}`}
       >
-        {MESSAGES[state]}
+        {t(MESSAGES[state])}
       </p>
     </div>
   )

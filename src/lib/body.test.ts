@@ -52,8 +52,8 @@ describe('latestMeasures', () => {
   it('gives the latest value and the change since the one before', () => {
     const days = [day('2026-12-01', 80, { waist: 84 }), day('2026-11-01', 80, { waist: 86, arm: 36 })]
     expect(latestMeasures(days)).toEqual([
-      { key: 'waist', value: 84, change: -2, date: '2026-12-01' },
-      { key: 'arm', value: 36, change: null, date: '2026-11-01' },
+      { key: 'waist', label: 'Midja', value: 84, change: -2, date: '2026-12-01' },
+      { key: 'arm', label: 'Arm', value: 36, change: null, date: '2026-11-01' },
     ])
   })
 })

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { MEASURES, formatChange, formatDecimal, latestMeasures, trend, weightChange, type BodyDay } from '../../lib/body.ts'
+import { formatChange, formatDecimal, latestMeasures, trend, weightChange, type BodyDay } from '../../lib/body.ts'
 import { addDays, keyToTime, relativeDay } from '../../lib/dates.ts'
+import { t } from '../../lib/i18n.ts'
 import { primaryButton } from '../training/ui.tsx'
 import { WeightChart } from './WeightChart.tsx'
 
@@ -31,20 +32,20 @@ export function WeightCard({ body, until, now, goalKg, onLog }: WeightCardProps)
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted">Kroppsvikt, trend</h2>
-        {change !== null && <span className="font-semibold">{formatChange(change)} kg på en vecka</span>}
+        <h2 className="text-sm font-semibold text-muted">{t('Kroppsvikt, trend')}</h2>
+        {change !== null && <span className="font-semibold">{t('{change} kg på en vecka', { change: formatChange(change) })}</span>}
       </div>
 
       {latest ? (
         <div className="flex flex-col gap-1">
           <p className="font-display text-title leading-none font-extrabold">{formatDecimal(latest.average)} kg</p>
           <p className="text-sm text-muted">
-            Senast vägd {formatDecimal(latest.weight)} kg, {relativeDay(keyToTime(latest.date), now)}
-            {goalKg !== null && `. Mål ${formatDecimal(goalKg)} kg`}
+            {t('Senast vägd {kg} kg, {when}', { kg: formatDecimal(latest.weight), when: relativeDay(keyToTime(latest.date), now) })}
+            {goalKg !== null && t('. Mål {kg} kg', { kg: formatDecimal(goalKg) })}
           </p>
         </div>
       ) : (
-        <p className="text-muted">Väg dig några gånger i veckan, så jämnar trenden ut dagsformen.</p>
+        <p className="text-muted">{t('Väg dig några gånger i veckan, så jämnar trenden ut dagsformen.')}</p>
       )}
 
       {points.length > 1 && (
@@ -52,9 +53,9 @@ export function WeightCard({ body, until, now, goalKg, onLog }: WeightCardProps)
           {visible.length > 1 ? (
             <WeightChart points={visible} from={from} to={until} />
           ) : (
-            <p className="text-sm text-muted">För få vägningar den här perioden för en graf.</p>
+            <p className="text-sm text-muted">{t('För få vägningar den här perioden för en graf.')}</p>
           )}
-          <div role="group" aria-label="Period" className="grid grid-cols-3 gap-1 rounded-xl bg-line p-1">
+          <div role="group" aria-label={t('Period')} className="grid grid-cols-3 gap-1 rounded-xl bg-line p-1">
             {RANGES.map(({ days, label }) => (
               <button
                 key={days}
@@ -63,7 +64,7 @@ export function WeightCard({ body, until, now, goalKg, onLog }: WeightCardProps)
                 aria-pressed={range === days}
                 className={`h-11 rounded-lg text-sm ${range === days ? 'bg-surface font-semibold' : ''}`}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -72,9 +73,9 @@ export function WeightCard({ body, until, now, goalKg, onLog }: WeightCardProps)
 
       {measures.length > 0 && (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-          {measures.map(({ key, value, change: measureChange }) => (
+          {measures.map(({ key, label, value, change: measureChange }) => (
             <div key={key} className="flex justify-between gap-2">
-              <dt className="text-muted">{MEASURES.find((m) => m.key === key)?.label}</dt>
+              <dt className="text-muted">{t(label)}</dt>
               <dd>
                 <span className="font-semibold">{formatDecimal(value)} cm</span>
                 {measureChange !== null && <span className="text-sm text-muted"> {formatChange(measureChange)}</span>}
@@ -85,7 +86,7 @@ export function WeightCard({ body, until, now, goalKg, onLog }: WeightCardProps)
       )}
 
       <button type="button" onClick={onLog} className={primaryButton}>
-        Logga vikt
+        {t('Logga vikt')}
       </button>
     </section>
   )

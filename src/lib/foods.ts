@@ -1,4 +1,5 @@
 import { readBarcode, type Product } from './barcode.ts'
+import { locale, t, type Language } from './i18n.ts'
 import { parseGoalInput } from './profile.ts'
 import { isRecord } from './templates.ts'
 
@@ -78,14 +79,15 @@ export function foodFromProduct(code: string, product: Product, now: number): Fo
   }
 }
 
-/** Reads public/data/livsmedel.json, whose rows are [number, name, kcal, protein, carbs, fat] to keep it small. */
-export function parseFoodDatabase(data: unknown): FoodDatabase {
+/** Reads public/data/livsmedel.json, whose rows are [number, name, kcal, protein, carbs, fat, English name] to keep it small. */
+export function parseFoodDatabase(data: unknown, language: Language): FoodDatabase {
   if (!isRecord(data) || typeof data.version !== 'string' || !Array.isArray(data.foods)) {
     throw new Error('Not a food database')
   }
   const foods = data.foods.flatMap((row: unknown) => {
     if (!Array.isArray(row)) return []
-    const [number, name, kcal, protein, carbs, fat] = row as unknown[]
+    const [number, swedish, kcal, protein, carbs, fat, english] = row as unknown[]
+    const name = language === 'en' && english ? english : swedish
     const food = parseFood(`slv-${String(number)}`, { name, per100: { kcal, protein, carbs, fat }, source: 'slv' })
     return food ? [food] : []
   })
@@ -122,7 +124,7 @@ const GRAMS_PER_100 = [0, 100] as const
 
 export function readFoodForm(form: FoodFormValues, proteinOnly: boolean): FoodFormResult {
   const name = form.name.trim()
-  if (name === '') return { ok: false, error: 'Skriv ett namn.' }
+  if (name === '') return { ok: false, error: t('Skriv ett namn.') }
 
   const read = (text: string, limits: readonly [number, number], required: boolean) =>
     !required && text.trim() === '' ? 0 : parseGoalInput(text, limits)
@@ -131,15 +133,15 @@ export function readFoodForm(form: FoodFormValues, proteinOnly: boolean): FoodFo
   const carbs = read(form.carbs, GRAMS_PER_100, false)
   const fat = read(form.fat, GRAMS_PER_100, false)
 
-  if (kcal === null) return { ok: false, error: 'Kalorier ska vara mellan 0 och 900 kcal per 100 g. Ta inte kJ-värdet.' }
+  if (kcal === null) return { ok: false, error: t('Kalorier ska vara mellan 0 och 900 kcal per 100 g. Ta inte kJ-värdet.') }
   if (protein === null || carbs === null || fat === null) {
-    return { ok: false, error: 'Protein, kolhydrater och fett ska vara mellan 0 och 100 g.' }
+    return { ok: false, error: t('Protein, kolhydrater och fett ska vara mellan 0 och 100 g.') }
   }
-  if (protein + carbs + fat > 101) return { ok: false, error: 'Protein, kolhydrater och fett blir mer än 100 g tillsammans.' }
+  if (protein + carbs + fat > 101) return { ok: false, error: t('Protein, kolhydrater och fett blir mer än 100 g tillsammans.') }
   return { ok: true, name, per100: { kcal, protein, carbs, fat } }
 }
 
 /** "1 840" */
 export function formatWhole(n: number): string {
-  return Math.round(n).toLocaleString('sv-SE')
+  return Math.round(n).toLocaleString(locale())
 }

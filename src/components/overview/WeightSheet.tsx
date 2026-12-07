@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { MEASURES, MEASURE_LIMITS, trend, type BodyDay, type Measure } from '../../lib/body.ts'
 import { deleteBodyDay, saveBodyDay } from '../../lib/bodyStore.ts'
+import { t } from '../../lib/i18n.ts'
 import { LIMITS, formatGoal, readGoalInput } from '../../lib/profile.ts'
 import { clamp } from '../../lib/templates.ts'
 import { Sheet, primaryButton, secondaryButton } from '../training/ui.tsx'
@@ -13,9 +14,9 @@ export function WeightSheet({ uid, body, today, onClose }: WeightSheetProps) {
   const [date, setDate] = useState(today)
 
   return (
-    <Sheet title="Logga vikt" onClose={onClose}>
+    <Sheet title={t('Logga vikt')} onClose={onClose}>
       <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-4">
-        <label htmlFor={`${id}-date`}>Dag</label>
+        <label htmlFor={`${id}-date`}>{t('Dag')}</label>
         <input
           id={`${id}-date`}
           type="date"
@@ -62,20 +63,20 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
     event.preventDefault()
     const kg = readGoalInput(weight, LIMITS.weight, true)
     if (!kg.ok) {
-      setError(`Vikten ska vara mellan ${LIMITS.weight[0]} och ${LIMITS.weight[1]} kg.`)
+      setError(t('Vikten ska vara mellan {min} och {max} kg.', { min: LIMITS.weight[0], max: LIMITS.weight[1] }))
       return
     }
     const values: BodyDay['measures'] = {}
     for (const { key, label } of MEASURES) {
       const cm = readGoalInput(measures[key], MEASURE_LIMITS, true)
       if (!cm.ok) {
-        setError(`${label} ska vara mellan ${MEASURE_LIMITS[0]} och ${MEASURE_LIMITS[1]} cm.`)
+        setError(t('{label} ska vara mellan {min} och {max} cm.', { label: t(label), min: MEASURE_LIMITS[0], max: MEASURE_LIMITS[1] }))
         return
       }
       if (cm.value !== null) values[key] = cm.value
     }
     if (kg.value === null && Object.keys(values).length === 0) {
-      setError('Skriv en vikt eller ett mått.')
+      setError(t('Skriv en vikt eller ett mått.'))
       return
     }
     saveBodyDay(uid, { date, weight: kg.value, measures: values })
@@ -88,10 +89,10 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
     <form onSubmit={submit} className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 rounded-2xl bg-surface p-3">
         <label htmlFor={`${id}-weight`} className="text-center text-sm text-muted">
-          Vikt i kg
+          {t('Vikt i kg')}
         </label>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => step(-1)} aria-label="Minska vikten" className={stepButton}>
+          <button type="button" onClick={() => step(-1)} aria-label={t('Minska vikten')} className={stepButton}>
             −
           </button>
           <input
@@ -107,18 +108,18 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
             }}
             className="h-14 w-full min-w-0 rounded-xl bg-bg text-center font-display text-4xl font-extrabold outline-none focus:ring-2 focus:ring-plate-blue"
           />
-          <button type="button" onClick={() => step(1)} aria-label="Öka vikten" className={stepButton}>
+          <button type="button" onClick={() => step(1)} aria-label={t('Öka vikten')} className={stepButton}>
             +
           </button>
         </div>
       </div>
 
       <details open={saved !== undefined && Object.keys(saved.measures).length > 0} className="rounded-2xl bg-surface px-4">
-        <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-link">Mått i cm (valfritt)</summary>
+        <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-link">{t('Mått i cm (valfritt)')}</summary>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 pb-4">
           {MEASURES.map(({ key, label }) => (
             <div key={key} className="flex items-center justify-between gap-2">
-              <label htmlFor={`${id}-${key}`}>{label}</label>
+              <label htmlFor={`${id}-${key}`}>{t(label)}</label>
               <input
                 id={`${id}-${key}`}
                 inputMode="decimal"
@@ -142,7 +143,7 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
         </p>
       )}
       <button type="submit" className={primaryButton}>
-        Spara
+        {t('Spara')}
       </button>
       {saved && (
         <button
@@ -153,7 +154,7 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
           }}
           className={`${secondaryButton} text-plate-red`}
         >
-          Ta bort dagen
+          {t('Ta bort dagen')}
         </button>
       )}
     </form>
