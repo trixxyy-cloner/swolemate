@@ -11,7 +11,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json,wasm}'],
         // Firebase's sign-in pages are proxied through /__/auth and must reach the network, not the app shell.
         navigateFallbackDenylist: [/^\/__\//],
       },

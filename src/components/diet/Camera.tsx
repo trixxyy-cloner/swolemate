@@ -13,7 +13,7 @@ const MESSAGES: Record<CameraState, string> = {
   starting: 'Startar kameran …',
   on: 'Rikta kameran mot streckkoden',
   denied: 'Appen kommer inte åt kameran. Tillåt den i telefonens inställningar, eller skriv siffrorna här nedanför.',
-  unsupported: 'Den här webbläsaren kan inte läsa streckkoder. Skriv siffrorna här nedanför.',
+  unsupported: 'Skanningen gick inte att starta. Starta om appen, eller skriv siffrorna här nedanför.',
 }
 
 const SCAN_INTERVAL_MS = 150
