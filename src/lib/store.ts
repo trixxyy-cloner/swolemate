@@ -2,7 +2,7 @@ import { collection, doc, type DocumentReference } from 'firebase/firestore'
 import { db } from './firebase.ts'
 
 /** The collections under users/{uid}. */
-export type CollectionName = 'exercises' | 'templates' | 'workouts' | 'foods' | 'recipes' | 'meals'
+export type CollectionName = 'exercises' | 'templates' | 'workouts' | 'foods' | 'recipes' | 'meals' | 'bodyMetrics'
 
 export function docRef(uid: string, name: CollectionName, id: string): DocumentReference {
   return doc(db, 'users', uid, name, id)

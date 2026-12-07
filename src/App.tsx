@@ -4,8 +4,8 @@ import { BottomNav, type Tab } from './components/BottomNav.tsx'
 import { DietTab } from './components/diet/DietTab.tsx'
 import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
-import { PlaceholderScreen } from './components/PlaceholderScreen.tsx'
 import { ProfileScreen } from './components/ProfileScreen.tsx'
+import { OverviewTab } from './components/overview/OverviewTab.tsx'
 import { TrainingTab } from './components/training/TrainingTab.tsx'
 import { useAuth } from './hooks/useAuth.ts'
 import { useProfile } from './hooks/useProfile.ts'
@@ -31,9 +31,7 @@ function SignedIn({ user }: { user: User }) {
       <main className="mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
         {tab === 'traning' && <TrainingTab uid={user.uid} onImmersiveChange={setImmersive} />}
         {tab === 'kost' && <DietTab uid={user.uid} profile={profile} />}
-        {tab === 'oversikt' && (
-          <PlaceholderScreen title="Översikt" text="Här ser du veckan: vikt, kalorier och träning." />
-        )}
+        {tab === 'oversikt' && <OverviewTab uid={user.uid} profile={profile} />}
         {tab === 'profil' && <ProfileScreen user={user} profile={profile} />}
       </main>
       {!(immersive && tab === 'traning') && <BottomNav tab={tab} onTabChange={setTab} />}

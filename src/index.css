@@ -20,6 +20,8 @@
   --sm-link: #1f5fbf;
   --sm-current: #e8effa;
   --sm-chart: #1f5fbf;
+  --sm-chart-neutral: #8c949b;
+  --sm-tint: #fdf3d0;
 }
 
 :root[data-theme='dark'] {
@@ -33,6 +35,8 @@
   --sm-link: #7aa7f0;
   --sm-current: #1e2e46;
   --sm-chart: #6699e6;
+  --sm-chart-neutral: #6b747d;
+  --sm-tint: #3a3218;
 }
 
 @theme {
@@ -47,6 +51,9 @@
   --color-current: var(--sm-current);
   /* Chart series: checked for contrast and lightness against each theme surface. */
   --color-chart: var(--sm-chart);
+  --color-chart-neutral: var(--sm-chart-neutral);
+  /* Behind good news, such as a streak. */
+  --color-tint: var(--sm-tint);
   /* Text on the dark hero card, the same in both themes. */
   --color-chalk: #f1f2ee;
   --color-chalk-muted: #b9bfc5;
