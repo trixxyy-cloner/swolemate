@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { relativeDay, shortDate, todayLabel, weekStart, workoutsThisWeek } from './dates.ts'
+import { addDays, dateKey, relativeDay, shortDate, todayLabel, weekStart, workoutsThisWeek } from './dates.ts'
 
 // Sunday 6 December 2026, noon.
 const now = new Date(2026, 11, 6, 12).getTime()
@@ -38,4 +38,18 @@ test('today written out, capitalized', () => {
 
 test('a short date for chart axes', () => {
   expect(shortDate(day(3))).toBe('3 dec')
+})
+
+describe('dateKey and addDays', () => {
+  test('uses the local calendar day, also just around midnight', () => {
+    expect(dateKey(new Date(2026, 0, 5, 0, 1).getTime())).toBe('2026-01-05')
+    expect(dateKey(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05')
+  })
+
+  test('steps over month ends and daylight saving switches', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
+    expect(addDays('2026-03-29', 1)).toBe('2026-03-30')
+    expect(addDays('2026-10-26', -1)).toBe('2026-10-25')
+  })
 })

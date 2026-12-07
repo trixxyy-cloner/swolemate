@@ -1,0 +1,122 @@
+import { parseGoalInput } from './profile.ts'
+import { isRecord } from './templates.ts'
+
+export type Nutrients = { kcal: number; protein: number; carbs: number; fat: number }
+
+/** slv: from Livsmedelsverket's database. custom: typed in by the person. */
+export type FoodSource = 'slv' | 'custom'
+
+export type Food = {
+  id: string
+  name: string
+  per100: Nutrients
+  source: FoodSource
+  favourite: boolean
+  createdAt: number
+}
+
+export type FoodDatabase = { version: string; foods: Food[] }
+
+const NUTRIENT_KEYS = ['kcal', 'protein', 'carbs', 'fat'] as const
+
+export function scale(n: Nutrients, factor: number): Nutrients {
+  return { kcal: n.kcal * factor, protein: n.protein * factor, carbs: n.carbs * factor, fat: n.fat * factor }
+}
+
+export function sum(list: Nutrients[]): Nutrients {
+  const total: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  for (const n of list) for (const key of NUTRIENT_KEYS) total[key] += n[key]
+  return total
+}
+
+export function parseNutrients(data: unknown): Nutrients | null {
+  if (!isRecord(data)) return null
+  const result: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  for (const key of NUTRIENT_KEYS) {
+    const value = data[key]
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null
+    result[key] = value
+  }
+  return result
+}
+
+export function parseFood(id: string, data: unknown): Food | null {
+  if (!isRecord(data)) return null
+  const name = typeof data.name === 'string' ? data.name.trim() : ''
+  const per100 = parseNutrients(data.per100)
+  if (name === '' || per100 === null) return null
+  return {
+    id,
+    name,
+    per100,
+    source: data.source === 'slv' ? 'slv' : 'custom',
+    favourite: data.favourite === true,
+    createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,
+  }
+}
+
+/** Reads public/data/livsmedel.json, whose rows are [number, name, kcal, protein, carbs, fat] to keep it small. */
+export function parseFoodDatabase(data: unknown): FoodDatabase {
+  if (!isRecord(data) || typeof data.version !== 'string' || !Array.isArray(data.foods)) {
+    throw new Error('Not a food database')
+  }
+  const foods = data.foods.flatMap((row: unknown) => {
+    if (!Array.isArray(row)) return []
+    const [number, name, kcal, protein, carbs, fat] = row as unknown[]
+    const food = parseFood(`slv-${String(number)}`, { name, per100: { kcal, protein, carbs, fat }, source: 'slv' })
+    return food ? [food] : []
+  })
+  return { version: data.version, foods }
+}
+
+/** Accents on e are easily left out when typing; å, ä and ö are letters of their own and stay. */
+function fold(text: string): string {
+  return text.toLocaleLowerCase('sv').replace(/[éèê]/g, 'e')
+}
+
+/** Named items where every typed word occurs; the closest names first. */
+export function searchFoods<T extends { name: string }>(list: T[], query: string): T[] {
+  const needle = fold(query).trim()
+  if (needle === '') return []
+  const words = needle.split(/\s+/)
+  const rank = (name: string) => {
+    if (name === needle) return 0
+    return name.startsWith(needle) ? 1 : 2
+  }
+  return list
+    .map((item) => ({ item, name: fold(item.name) }))
+    .filter(({ name }) => words.every((word) => name.includes(word)))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'sv'))
+    .map(({ item }) => item)
+}
+
+export type FoodFormValues = { name: string; kcal: string; protein: string; carbs: string; fat: string }
+export type FoodFormResult = { ok: true; name: string; per100: Nutrients } | { ok: false; error: string }
+
+// Pure fat is 900 kcal per 100 g, so anything above is most likely kJ.
+const KCAL_PER_100 = [0, 900] as const
+const GRAMS_PER_100 = [0, 100] as const
+
+export function readFoodForm(form: FoodFormValues, proteinOnly: boolean): FoodFormResult {
+  const name = form.name.trim()
+  if (name === '') return { ok: false, error: 'Skriv ett namn.' }
+
+  const read = (text: string, limits: readonly [number, number], required: boolean) =>
+    !required && text.trim() === '' ? 0 : parseGoalInput(text, limits)
+  const kcal = read(form.kcal, KCAL_PER_100, !proteinOnly)
+  const protein = read(form.protein, GRAMS_PER_100, true)
+  const carbs = read(form.carbs, GRAMS_PER_100, false)
+  const fat = read(form.fat, GRAMS_PER_100, false)
+
+  if (kcal === null) return { ok: false, error: 'Kalorier ska vara mellan 0 och 900 kcal per 100 g. Ta inte kJ-värdet.' }
+  if (protein === null || carbs === null || fat === null) {
+    return { ok: false, error: 'Protein, kolhydrater och fett ska vara mellan 0 och 100 g.' }
+  }
+  if (protein + carbs + fat > 101) return { ok: false, error: 'Protein, kolhydrater och fett blir mer än 100 g tillsammans.' }
+  return { ok: true, name, per100: { kcal, protein, carbs, fat } }
+}
+
+/** "1 840" */
+export function formatWhole(n: number): string {
+  return Math.round(n).toLocaleString('sv-SE')
+}
