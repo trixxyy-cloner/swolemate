@@ -4,6 +4,7 @@ import { t } from '../../lib/i18n.ts'
 import { missingTemplates, programTemplates } from '../../lib/programs.ts'
 import type { Template } from '../../lib/templates.ts'
 import { CheckIcon } from '../icons.tsx'
+import { GuideButton } from './GuideButton.tsx'
 import { ScreenHeader, primaryButton } from './ui.tsx'
 
 type ProgramListProps = {
@@ -61,16 +62,17 @@ function ProgramCard({ program, templates, exercises, onAdd }: ProgramCardProps)
           <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">
             {template.name}, {template.exercises.length} {t('övningar')}
           </summary>
-          <ul className="flex flex-col gap-1.5 pb-3.5">
+          <ul className="flex flex-col pb-2">
             {template.exercises.map(({ exerciseId, sets, reps }) => {
               const exercise = findExercise(exercises, exerciseId)
               return (
-                <li key={exerciseId} className="flex justify-between gap-3">
-                  <span>{exercise.name}</span>
+                <li key={exerciseId} className="flex items-center gap-1">
+                  <span className="grow">{exercise.name}</span>
                   <span className="shrink-0 text-muted">
                     {sets} × {reps}
                     {exercise.kind === 'time' && ' s'}
                   </span>
+                  <GuideButton exercise={exercise} compact />
                 </li>
               )
             })}

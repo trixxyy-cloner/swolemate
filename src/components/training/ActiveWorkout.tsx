@@ -30,6 +30,7 @@ import {
 import { progressionSuggestion } from '../../lib/progress.ts'
 import { CheckIcon, TrophyIcon } from '../icons.tsx'
 import { ExercisePicker } from './ExercisePicker.tsx'
+import { GuideButton } from './GuideButton.tsx'
 import { PlateBar } from './PlateBar.tsx'
 import { Sheet, Stepper, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
@@ -267,7 +268,10 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
       {header}
 
       <div className="flex flex-col gap-0.5">
-        <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
+          <GuideButton exercise={exercise} />
+        </div>
         <p className="text-muted">{last ? t('Förra gången: {sets}', { sets: formatSets(last, exercise.kind) }) : t('Första gången, välj en vikt du klarar med god form.')}</p>
         {suggested !== null && workingSets(current).length === 0 && (
           <p className="flex items-center gap-1.5 font-semibold">
