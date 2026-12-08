@@ -17,6 +17,8 @@ const ENTRIES: Entry[] = [
   ['Bröstpress i maskin', 'Machine chest press', 'Bröst', 'Maskin'],
   ['Pec deck', 'Pec deck', 'Bröst', 'Maskin'],
   ['Armhävningar', 'Push-ups', 'Bröst', 'Kroppsvikt', 'bodyweight'],
+  ['Armhävningar på knä', 'Knee push-ups', 'Bröst', 'Kroppsvikt', 'bodyweight'],
+  ['Hantelpress på golvet', 'Dumbbell floor press', 'Bröst', 'Hantlar'],
   ['Dips', 'Dips', 'Bröst', 'Kroppsvikt', 'bodyweight'],
   // Rygg
   ['Marklyft', 'Deadlift', 'Rygg', 'Skivstång'],
@@ -32,6 +34,8 @@ const ENTRIES: Entry[] = [
   ['Raka armar-pulldown', 'Straight-arm pulldown', 'Rygg', 'Kabel'],
   ['Rodd i maskin', 'Machine row', 'Rygg', 'Maskin'],
   ['Ryggresningar', 'Back extensions', 'Rygg', 'Kroppsvikt', 'bodyweight'],
+  ['Superman', 'Superman', 'Rygg', 'Kroppsvikt', 'bodyweight'],
+  ['Omvända snöänglar', 'Reverse snow angels', 'Rygg', 'Kroppsvikt', 'bodyweight'],
   ['Good mornings', 'Good mornings', 'Rygg', 'Skivstång'],
   ['Shrugs', 'Shrugs', 'Rygg', 'Hantlar'],
   ['Skivstångsshrugs', 'Barbell shrugs', 'Rygg', 'Skivstång'],
@@ -67,6 +71,10 @@ const ENTRIES: Entry[] = [
   ['Adduktormaskin', 'Hip adduction machine', 'Ben', 'Maskin'],
   ['Abduktormaskin', 'Hip abduction machine', 'Ben', 'Maskin'],
   ['Kettlebellsving', 'Kettlebell swing', 'Ben', 'Kettlebell'],
+  ['Rumänska marklyft med hantlar', 'Dumbbell Romanian deadlift', 'Ben', 'Hantlar'],
+  ['Knäböj med kroppsvikt', 'Bodyweight squat', 'Ben', 'Kroppsvikt', 'bodyweight'],
+  ['Utfall med kroppsvikt', 'Bodyweight lunges', 'Ben', 'Kroppsvikt', 'bodyweight'],
+  ['Höftlyft på golvet', 'Glute bridge', 'Ben', 'Kroppsvikt', 'bodyweight'],
   ['Pistol squats', 'Pistol squats', 'Ben', 'Kroppsvikt', 'bodyweight'],
   // Biceps
   ['Skivstångscurl', 'Barbell curl', 'Biceps', 'Skivstång'],
@@ -94,6 +102,7 @@ const ENTRIES: Entry[] = [
   ['Hängande benlyft', 'Hanging leg raise', 'Mage', 'Kroppsvikt', 'bodyweight'],
   ['Kabelcrunch', 'Cable crunch', 'Mage', 'Kabel'],
   ['Ab wheel', 'Ab wheel', 'Mage', 'Övrigt', 'bodyweight'],
+  ['Dead bug', 'Dead bug', 'Mage', 'Kroppsvikt', 'bodyweight'],
   ['Russian twist', 'Russian twist', 'Mage', 'Kroppsvikt', 'bodyweight'],
   ['Pallof press', 'Pallof press', 'Mage', 'Kabel'],
   // Kondition
