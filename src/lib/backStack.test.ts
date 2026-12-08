@@ -38,7 +38,7 @@ function setup(initial: unknown[] = [null]) {
     history.go(-1)
     settle()
   }
-  return { open, back, settle, closed, position: () => at }
+  return { open, back, settle, dropLeftovers: stack.dropLeftovers, closed, position: () => at }
 }
 
 describe('back stack', () => {
@@ -96,7 +96,19 @@ describe('back stack', () => {
 
   it('drops entries left from before a reload', () => {
     s = setup([null, { depth: 1 }, { depth: 2 }])
+    s.dropLeftovers()
     s.settle()
+    expect(s.position()).toBe(0)
+  })
+
+  it('lets a restored layer take over its entry after a reload', () => {
+    s = setup([null, { depth: 1 }, { depth: 2 }])
+    s.open('tab')
+    s.dropLeftovers()
+    s.settle()
+    expect(s.position()).toBe(1)
+    s.back()
+    expect(s.closed).toEqual(['tab'])
     expect(s.position()).toBe(0)
   })
 })

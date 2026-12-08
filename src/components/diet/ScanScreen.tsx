@@ -82,7 +82,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
   }
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto bg-bg">
+    <div className="animate-screen fixed inset-0 z-30 overflow-y-auto bg-bg">
       <div className="relative mx-auto flex min-h-full max-w-md flex-col">
         {status.kind === 'scanning' && <Camera onCode={onCode} />}
         <button

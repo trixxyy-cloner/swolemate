@@ -26,14 +26,16 @@ type View =
 
 type TrainingTabProps = {
   uid: string
+  /** After a refresh in a running workout. */
+  startInWorkout: boolean
   /** True while a workout fills the screen, so the app can hide the bottom menu. */
   onImmersiveChange: (immersive: boolean) => void
 }
 
-export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
+export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: TrainingTabProps) {
   const training = useTraining(uid)
   const now = useNow(60_000)
-  const [view, setView] = useState<View>({ kind: 'home' })
+  const [view, setView] = useState<View>({ kind: startInWorkout ? 'workout' : 'home' })
   // The template someone tried to start while another workout was running (null = empty workout).
   const [pendingStart, setPendingStart] = useState<{ template: Template | null } | null>(null)
   // A workout just started is used at once instead of waiting for Firestore's snapshot: a second tap on
@@ -53,7 +55,10 @@ export function TrainingTab({ uid, onImmersiveChange }: TrainingTabProps) {
   useScreenScroll('id' in view ? `${view.kind}-${view.id}` : view.kind)
 
   const immersive = view.kind === 'workout' && active !== null
-  useEffect(() => onImmersiveChange(immersive), [immersive, onImmersiveChange])
+  useEffect(() => {
+    // Until the workouts are here, a refreshed workout only looks as if it were gone.
+    if (!training.loading) onImmersiveChange(immersive)
+  }, [training.loading, immersive, onImmersiveChange])
 
   function begin(template: Template | null) {
     const workout = startWorkout(newId(uid, 'workouts'), template, Date.now())

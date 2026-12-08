@@ -6,15 +6,18 @@ import { InstallPopup } from './components/InstallPopup.tsx'
 import { Loader } from './components/Loader.tsx'
 import { LoginScreen } from './components/LoginScreen.tsx'
 import { OpenInBrowser } from './components/OpenInBrowser.tsx'
+import { PullToRefresh } from './components/PullToRefresh.tsx'
 import { ProfileScreen, type ProfilePage } from './components/ProfileScreen.tsx'
 import { OverviewTab } from './components/overview/OverviewTab.tsx'
 import { TrainingTab } from './components/training/TrainingTab.tsx'
 import { useAuth } from './hooks/useAuth.ts'
-import { useBack } from './hooks/useBack.ts'
+import { useBack, useBackAfterReload } from './hooks/useBack.ts'
+import { usePreloadedCollections } from './hooks/useCollection.ts'
 import { useProfile } from './hooks/useProfile.ts'
 import { useTheme } from './hooks/useTheme.ts'
-import { isInAppBrowser, isStandalone } from './lib/browser.ts'
+import { isInAppBrowser, isIos, isStandalone } from './lib/browser.ts'
 import { readStoredLanguage, setLanguage, storeLanguage, type Language } from './lib/i18n.ts'
+import { forgetPlace, readPlace, storePlace } from './lib/lastPlace.ts'
 import { readStoredTheme, storeTheme } from './lib/theme.ts'
 
 setLanguage(readStoredLanguage())
@@ -34,6 +37,8 @@ function SignedOut({ error }: { error: string | null }) {
   const [language, changeLanguage] = useState(readStoredLanguage)
   useTheme(readStoredTheme())
   useLanguage(language)
+  useBackAfterReload()
+  useEffect(forgetPlace, [])
 
   return (
     <Fragment key={language}>
@@ -52,17 +57,21 @@ function SignedOut({ error }: { error: string | null }) {
 
 function SignedIn({ user }: { user: User }) {
   const profile = useProfile(user.uid)
-  const [tab, setTab] = useState<Tab>('traning')
+  usePreloadedCollections(user.uid)
+  // A refresh stays on the same tab, and in a running workout.
+  const [restored] = useState(readPlace)
+  const [tab, setTab] = useState<Tab>(restored.tab)
   // Kept here, so switching language (which rebuilds the screens) does not leave the settings.
   const [profilePage, setProfilePage] = useState<ProfilePage>('home')
   // A running workout takes the whole screen; the menu would only invite mis-taps.
-  const [immersive, setImmersive] = useState(false)
+  const [immersive, setImmersive] = useState(restored.inWorkout)
   const language = profile.language ?? readStoredLanguage()
   useTheme(profile.theme)
   useLanguage(language)
 
   useEffect(() => storeTheme(profile.theme), [profile.theme])
   useEffect(() => storeLanguage(language), [language])
+  useEffect(() => storePlace({ tab, inWorkout: immersive && tab === 'traning' }), [tab, immersive])
 
   // Tapping the open tab counts up, which builds it anew at its start screen.
   const [visit, setVisit] = useState(0)
@@ -75,6 +84,7 @@ function SignedIn({ user }: { user: User }) {
 
   // Back goes to the first tab, and only from there out of the app.
   useBack(() => changeTab('traning'), tab !== 'traning')
+  useBackAfterReload()
   // In braces, as newer browsers return a promise from scrollTo and React would take it for a clean-up.
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
@@ -82,13 +92,15 @@ function SignedIn({ user }: { user: User }) {
 
   return (
     <Fragment key={language}>
-      <main className="mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
-        {tab === 'traning' && <TrainingTab key={visit} uid={user.uid} onImmersiveChange={setImmersive} />}
+      <main className="screens mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
+        {tab === 'traning' && <TrainingTab key={visit} uid={user.uid} startInWorkout={immersive} onImmersiveChange={setImmersive} />}
         {tab === 'kost' && <DietTab key={visit} uid={user.uid} profile={profile} />}
         {tab === 'oversikt' && <OverviewTab key={visit} uid={user.uid} profile={profile} />}
         {tab === 'profil' && <ProfileScreen user={user} profile={profile} page={profilePage} onPageChange={setProfilePage} />}
       </main>
       {!(immersive && tab === 'traning') && <BottomNav tab={tab} onTabChange={changeTab} />}
+      {/* Not in a workout, where a pull is more likely a slip. */}
+      {isStandalone() && isIos(navigator.userAgent) && !(immersive && tab === 'traning') && <PullToRefresh />}
       <InstallPopup />
     </Fragment>
   )

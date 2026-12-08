@@ -25,3 +25,8 @@ export function useBack(onBack: () => void, active = true): void {
     return stack.open({ close: () => latest.current() })
   }, [active])
 }
+
+/** For the app's outermost screens: tidies the history once what a reload restores is open again. */
+export function useBackAfterReload(): void {
+  useEffect(() => stack.dropLeftovers(), [])
+}

@@ -69,8 +69,51 @@
   --text-nav: 13px;
   --text-title: 44px;
 
+  --animate-fade: fade 200ms ease-out;
+  --animate-screen: screen 200ms ease-out;
+  --animate-sheet: sheet 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  @keyframes screen {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+  }
+
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+}
+
+@layer base {
+  /* Every press answers at once. In the base layer, so a utility can turn it off. */
+  button {
+    touch-action: manipulation;
+    transition: scale 120ms ease-out, opacity 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  button:active:not(:disabled) {
+    scale: 0.97;
+    opacity: 0.75;
+  }
+}
+
+/* Each screen is a new element here, so the animation runs whenever a tab or a page in it opens. */
+.screens > :not(.fixed) {
+  animation: var(--animate-screen);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screens > :not(.fixed),
+  .animate-fade,
+  .animate-screen,
+  .animate-sheet {
+    animation: none;
+  }
+  button:active:not(:disabled) {
+    scale: none;
+  }
 }
 
 /* The page behind an open panel stays still. */
