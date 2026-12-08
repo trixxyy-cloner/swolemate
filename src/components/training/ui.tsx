@@ -99,12 +99,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col justify-end pt-16">
-      <button type="button" aria-label={t('Stäng')} onClick={onClose} className="absolute inset-0 bg-black/50" />
+      <button type="button" aria-label={t('Stäng')} onClick={onClose} className="animate-fade absolute inset-0 bg-black/50 active:scale-100 active:opacity-100" />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative mx-auto flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-3xl bg-bg px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+        className="animate-sheet relative mx-auto flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-3xl bg-bg px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
       >
         <h2 id={titleId} className="font-display text-2xl font-bold">
           {title}

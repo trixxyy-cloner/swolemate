@@ -25,7 +25,7 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
     `flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold ${active ? 'bg-ink text-bg' : 'bg-surface'}`
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto bg-bg">
+    <div className="animate-screen fixed inset-0 z-30 overflow-y-auto bg-bg">
       <div className="mx-auto flex max-w-md flex-col gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-10">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-3xl font-extrabold">{creating ? t('Egen övning') : t('Välj övning')}</h1>

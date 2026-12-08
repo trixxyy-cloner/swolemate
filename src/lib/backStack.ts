@@ -39,10 +39,13 @@ export function createBackStack(history: HistoryLike, schedule: (sync: () => voi
     schedule(sync)
   }
 
-  // After a reload the history still has the entries, but nothing is open.
-  if (depth > 0) requestSync()
-
   return {
+    /**
+     * After a reload the history still has the old entries. Call this when the app has opened what it
+     * restores: those layers take over their entries, and the rest are dropped.
+     */
+    dropLeftovers: requestSync,
+
     open(layer: Layer): () => void {
       layers.push(layer)
       requestSync()

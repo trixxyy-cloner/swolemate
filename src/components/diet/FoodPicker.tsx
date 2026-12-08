@@ -91,7 +91,7 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
   const nothing = mine.foods.length + mine.recipes.length + found.length === 0
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto bg-bg">
+    <div className="animate-screen fixed inset-0 z-30 overflow-y-auto bg-bg">
       <div className="mx-auto flex max-w-md flex-col gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-10">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-3xl font-extrabold">{creating ? t('Eget livsmedel') : title}</h1>
