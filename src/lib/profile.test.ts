@@ -32,6 +32,11 @@ describe('parseProfile', () => {
     expect(parseProfile({ proteinOnly: 'yes' }).proteinOnly).toBe(false)
     expect(parseProfile({ proteinOnly: true }).proteinOnly).toBe(true)
   })
+
+  test('the rest timer is on until turned off', () => {
+    expect(parseProfile({}).restTimer).toBe(true)
+    expect(parseProfile({ restTimer: false }).restTimer).toBe(false)
+  })
 })
 
 describe('parseGoalInput', () => {

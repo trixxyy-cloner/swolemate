@@ -6,6 +6,7 @@ import { storeTheme, type ThemeChoice } from '../lib/theme.ts'
 import { LanguagePicker } from './LanguagePicker.tsx'
 import { Section } from './Section.tsx'
 import { SourcesSheet } from './SourcesSheet.tsx'
+import { SwitchRow } from './SwitchRow.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
 import { ChevronRightIcon } from './icons.tsx'
 import { ScreenHeader, secondaryButton } from './training/ui.tsx'
@@ -37,6 +38,10 @@ export function SettingsScreen({ uid, profile, onBack }: SettingsScreenProps) {
 
       <Section title={t('Språk')}>
         <LanguagePicker value={getLanguage()} onChange={changeLanguage} />
+      </Section>
+
+      <Section title={t('Träning')}>
+        <SwitchRow label={t('Vilotimer efter varje set')} on={profile.restTimer} onChange={(restTimer) => saveProfile(uid, { restTimer })} />
       </Section>
 
       <Section title={t('Om appen')}>

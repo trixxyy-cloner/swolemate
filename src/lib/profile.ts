@@ -11,6 +11,8 @@ export type Profile = {
   language: Language | null
   goalWeightKg: number | null
   proteinOnly: boolean
+  /** Whether the rest timer starts after each set. */
+  restTimer: boolean
   targets: Targets
 }
 
@@ -19,6 +21,7 @@ export const DEFAULT_PROFILE: Profile = {
   language: null,
   goalWeightKg: null,
   proteinOnly: false,
+  restTimer: true,
   targets: { trainingKcal: 2500, restKcal: 2200, protein: 150, carbs: 250, fat: 70 },
 }
 
@@ -62,6 +65,7 @@ export function parseProfile(data: unknown): Profile {
     language: isLanguage(raw.language) ? raw.language : null,
     goalWeightKg: inRange(raw.goalWeightKg, LIMITS.weight) ? raw.goalWeightKg : null,
     proteinOnly: raw.proteinOnly === true,
+    restTimer: raw.restTimer !== false,
     targets,
   }
 }

@@ -93,7 +93,7 @@ function SignedIn({ user }: { user: User }) {
   return (
     <Fragment key={language}>
       <main className="screens mx-auto max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-28">
-        {tab === 'traning' && <TrainingTab key={visit} uid={user.uid} startInWorkout={immersive} onImmersiveChange={setImmersive} />}
+        {tab === 'traning' && <TrainingTab key={visit} uid={user.uid} profile={profile} startInWorkout={immersive} onImmersiveChange={setImmersive} />}
         {tab === 'kost' && <DietTab key={visit} uid={user.uid} profile={profile} />}
         {tab === 'oversikt' && <OverviewTab key={visit} uid={user.uid} profile={profile} />}
         {tab === 'profil' && <ProfileScreen user={user} profile={profile} page={profilePage} onPageChange={setProfilePage} />}

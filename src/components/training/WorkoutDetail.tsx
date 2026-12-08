@@ -6,7 +6,7 @@ import { deleteWorkout } from '../../lib/trainingStore.ts'
 import { formatKg, formatSets, workingSets, workoutSetCount, workoutVolume, type Workout } from '../../lib/workout.ts'
 import { newRecords } from '../../lib/progress.ts'
 import { TrophyIcon } from '../icons.tsx'
-import { ScreenHeader, Sheet, primaryButton, secondaryButton } from './ui.tsx'
+import { ScreenHeader, Sheet, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
 type WorkoutDetailProps = {
   uid: string
@@ -16,10 +16,11 @@ type WorkoutDetailProps = {
   exercises: Exercise[]
   now: number
   onBack: () => void
+  onEdit: () => void
   onOpenExercise: (exerciseId: string) => void
 }
 
-export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, onOpenExercise }: WorkoutDetailProps) {
+export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, onEdit, onOpenExercise }: WorkoutDetailProps) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const records = new Set(newRecords(history, workout).map((r) => r.exerciseId))
   const minutes = workout.finishedAt === null ? null : Math.round((workout.finishedAt - workout.startedAt) / 60_000)
@@ -31,11 +32,16 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
 
   return (
     <div className="flex flex-col gap-4">
-      <ScreenHeader title={t('Träning')} onBack={onBack} />
+      <ScreenHeader title={t('Träning')} onBack={onBack}>
+        <button type="button" onClick={onEdit} className={linkButton}>
+          {t('Ändra')}
+        </button>
+      </ScreenHeader>
       <div className="flex flex-col gap-0.5">
         <p className="text-muted">
           {relativeDay(workout.startedAt, now)}
-          {minutes !== null && `, ${minutes} min`}
+          {/* Logged afterwards, it has no length. */}
+          {minutes !== null && minutes > 0 && `, ${minutes} min`}
         </p>
         <h1 className="font-display text-title leading-none font-extrabold">{workout.name}</h1>
         <p className="text-muted">
