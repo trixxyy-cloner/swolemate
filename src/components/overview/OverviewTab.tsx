@@ -14,6 +14,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../icons.tsx'
 import { WeekBars } from './WeekBars.tsx'
 import { WeightCard } from './WeightCard.tsx'
 import { WeightSheet } from './WeightSheet.tsx'
+import { ScreenHeader } from '../training/ui.tsx'
 
 const WEEKS_IN_TABLE = 8
 
@@ -36,7 +37,7 @@ function Tile({ label, value, note, dark = false }: { label: string; value: stri
   )
 }
 
-export function OverviewTab({ uid, profile }: { uid: string; profile: Profile }) {
+export function OverviewTab({ uid, profile, onBack }: { uid: string; profile: Profile; onBack: () => void }) {
   const body = useCollection(uid, 'bodyMetrics', parseBodyDay)
   const meals = useCollection(uid, 'meals', parseMealDay)
   const workouts = useCollection(uid, 'workouts', parseWorkout)
@@ -80,6 +81,7 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
 
   return (
     <div className="flex flex-col gap-3.5">
+      <ScreenHeader title={t('Jag')} onBack={onBack} />
       <div className="flex items-end justify-between">
         <div className="flex flex-col gap-0.5">
           <p aria-live="polite" className="text-muted">
@@ -89,7 +91,7 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
               to: shortDate(keyToTime(addDays(monday, 6))),
             })}
           </p>
-          <h1 className="font-display text-title leading-none font-extrabold">{t('Översikt')}</h1>
+          <h1 className="text-title leading-tight font-bold tracking-tight">{t('Vikt och veckan')}</h1>
         </div>
         <div className="flex gap-1">
           <button type="button" onClick={() => openWeek(addDays(monday, -7))} aria-label={t('Förra veckan')} className={weekButton}>
@@ -139,7 +141,7 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
 
       {summary.length > 0 && (
         <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
-          <h2 className="font-display text-2xl font-bold">{running ? t('Veckan hittills') : t('Veckan i korthet')}</h2>
+          <h2 className="text-xl font-bold">{running ? t('Veckan hittills') : t('Veckan i korthet')}</h2>
           <ul className="flex flex-col gap-1">
             {summary.map((line) => (
               <li key={line}>{line}</li>
@@ -150,7 +152,7 @@ export function OverviewTab({ uid, profile }: { uid: string; profile: Profile })
 
       {tableWeeks.length > 1 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-display text-2xl font-bold">{t('Vecka för vecka')}</h2>
+          <h2 className="text-xl font-bold">{t('Vecka för vecka')}</h2>
           <table className="w-full rounded-2xl bg-surface">
             <thead className="text-sm text-muted">
               <tr>

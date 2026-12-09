@@ -4,23 +4,13 @@ import { t } from '../../lib/i18n.ts'
 import { ChevronLeftIcon } from '../icons.tsx'
 
 export const primaryButton =
-  'flex h-14 items-center justify-center rounded-2xl bg-plate-blue px-5 font-display text-2xl font-bold text-white disabled:opacity-50'
-export const secondaryButton = 'flex h-12 items-center justify-center rounded-2xl bg-surface px-5 text-base font-semibold'
+  'flex h-14 items-center justify-center rounded-full bg-accent px-6 text-lg font-extrabold text-on-accent disabled:opacity-50'
+export const secondaryButton = 'flex h-13 items-center justify-center rounded-full bg-surface px-5 text-base font-semibold'
+/** A round button with only an icon, such as start or add. */
+export const roundButton = 'flex size-14 shrink-0 items-center justify-center rounded-full'
+/** The small spaced capitals above a group, like MINA PASS. */
+export const groupLabel = 'text-[13px] font-bold tracking-[0.06em] text-muted uppercase'
 export const linkButton = 'flex min-h-11 items-center text-base font-semibold text-link'
-
-const PLATE_RINGS = ['bg-plate-red', 'bg-plate-blue', 'bg-plate-yellow', 'bg-plate-green'] as const
-
-/** A small bumper plate, giving each schedule a color of its own. */
-export function PlateRing({ index }: { index: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex size-7.5 shrink-0 items-center justify-center rounded-full ${PLATE_RINGS[index % PLATE_RINGS.length]}`}
-    >
-      <span className="size-2 rounded-full bg-surface" />
-    </span>
-  )
-}
 
 export function ScreenHeader({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
   return (
@@ -45,15 +35,15 @@ type StepperProps = {
 
 /** The big −/+ control from the workout screen. */
 export function Stepper({ label, value, onDown, onUp, downLabel, upLabel }: StepperProps) {
-  const button = 'flex size-12 items-center justify-center rounded-xl bg-line text-2xl font-semibold'
+  const button = 'flex size-12 items-center justify-center rounded-full bg-raised text-2xl font-semibold'
   return (
-    <div className="flex flex-col items-center gap-1 rounded-2xl bg-surface p-2.5">
+    <div className="flex flex-col items-center gap-1 rounded-3xl bg-surface p-2.5">
       <p className="text-sm text-muted">{label}</p>
       <div className="flex w-full items-center justify-between">
         <button type="button" onClick={onDown} aria-label={downLabel} className={button}>
           −
         </button>
-        <span aria-live="polite" className="font-display text-4xl leading-none font-extrabold">
+        <span aria-live="polite" className="text-[32px] leading-tight font-bold tracking-tight">
           {value}
         </span>
         <button type="button" onClick={onUp} aria-label={upLabel} className={button}>
@@ -68,7 +58,7 @@ type SmallStepperProps = { label: string; value: number; unit: string; step: num
 
 /** A compact −/+ for editing a schedule; the caller clamps. */
 export function SmallStepper({ label, value, unit, step, onChange }: SmallStepperProps) {
-  const button = 'flex size-11 items-center justify-center rounded-lg bg-bg text-xl font-semibold'
+  const button = 'flex size-11 items-center justify-center rounded-full bg-raised text-xl font-semibold'
   return (
     <div className="flex items-center gap-1.5">
       <button type="button" onClick={() => onChange(value - step)} aria-label={t('Minska {what}', { what: label })} className={button}>
@@ -104,9 +94,10 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="animate-sheet relative mx-auto flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-3xl bg-bg px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+        className="animate-sheet relative mx-auto flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-[28px] bg-(--sm-surface) px-6 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [--color-surface:var(--color-raised)]"
       >
-        <h2 id={titleId} className="font-display text-2xl font-bold">
+        <span aria-hidden="true" className="mb-2 h-1.25 w-10 self-center rounded-full bg-muted/40" />
+        <h2 id={titleId} className="text-2xl font-bold tracking-tight">
           {title}
         </h2>
         {children}

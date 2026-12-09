@@ -17,7 +17,7 @@ export type Profile = {
 }
 
 export const DEFAULT_PROFILE: Profile = {
-  theme: 'system',
+  theme: 'dark',
   language: null,
   goalWeightKg: null,
   proteinOnly: false,

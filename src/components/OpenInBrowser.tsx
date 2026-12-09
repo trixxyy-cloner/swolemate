@@ -18,7 +18,7 @@ export function OpenInBrowser() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6 text-center">
       <Barbell />
-      <h1 className="font-display text-4xl leading-none font-extrabold">{t('Öppna i {browser}', { browser })}</h1>
+      <h1 className="text-[32px] leading-tight font-bold tracking-tight">{t('Öppna i {browser}', { browser })}</h1>
       <p className="text-muted">
         {t('Länken öppnades inne i en annan app. För att logga in och installera Swolemate behöver den öppnas i {browser}.', { browser })}
       </p>

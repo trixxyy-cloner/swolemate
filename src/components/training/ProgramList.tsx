@@ -24,7 +24,7 @@ export function ProgramList({ templates, exercises, onAdd, onBack }: ProgramList
   return (
     <div className="flex flex-col gap-5">
       <ScreenHeader title={t('Träning')} onBack={onBack} />
-      <h1 className="font-display text-title leading-none font-extrabold">{t('Färdiga program')}</h1>
+      <h1 className="text-title leading-tight font-bold tracking-tight">{t('Färdiga program')}</h1>
 
       <ul className="flex list-disc flex-col gap-1.5 rounded-2xl bg-tint py-3.5 pr-4 pl-8">
         <li>{t('Träna 2 till 3 dagar i veckan, med minst en vilodag emellan.')}</li>
@@ -35,7 +35,7 @@ export function ProgramList({ templates, exercises, onAdd, onBack }: ProgramList
 
       {places.map(({ place, title }) => (
         <section key={place} className="flex flex-col gap-2.5">
-          <h2 className="font-display text-2xl font-bold">{title}</h2>
+          <h2 className="text-xl font-bold">{title}</h2>
           {PROGRAMS.filter((program) => program.place === place).map((program) => (
             <ProgramCard key={program.id} program={program} templates={templates} exercises={exercises} onAdd={onAdd} />
           ))}
@@ -82,7 +82,7 @@ function ProgramCard({ program, templates, exercises, onAdd }: ProgramCardProps)
 
       {added ? (
         <p className="flex min-h-11 items-center justify-center gap-2 font-semibold">
-          <CheckIcon className="size-5.5 text-plate-green" />
+          <CheckIcon className="size-5.5 text-link" />
           {t('Finns i dina scheman')}
         </p>
       ) : (

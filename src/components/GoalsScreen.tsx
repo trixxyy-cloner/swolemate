@@ -15,8 +15,8 @@ export function GoalsScreen({ uid, profile, onBack }: GoalsScreenProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <ScreenHeader title={t('Profil')} onBack={onBack} />
-      <h1 className="font-display text-title leading-none font-extrabold">{t('Mina mål')}</h1>
+      <ScreenHeader title={t('Jag')} onBack={onBack} />
+      <h1 className="text-title leading-tight font-bold tracking-tight">{t('Mina mål')}</h1>
 
       <Section title={t('Vikt')}>
         <div className="rounded-2xl bg-surface">

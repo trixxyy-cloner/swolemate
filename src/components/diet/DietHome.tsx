@@ -81,14 +81,14 @@ export function DietHome({
           )}
         </div>
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-title leading-none font-extrabold">{t('Kost')}</h1>
+          <h1 className="text-title leading-tight font-bold tracking-tight">{t('Mat')}</h1>
           {/* The day type only decides the calorie target. */}
           {!proteinOnly && (
             <button
               type="button"
               onClick={onToggleTrainingDay}
               aria-label={trainingDay ? t('Träningsdag, byt till vilodag') : t('Vilodag, byt till träningsdag')}
-              className={`flex h-11 items-center rounded-full px-4 text-sm font-semibold ${trainingDay ? 'bg-hero text-chalk' : 'bg-surface'}`}
+              className={`flex h-11 items-center rounded-full px-4 text-sm font-semibold ${trainingDay ? 'bg-ink text-bg' : 'bg-surface'}`}
             >
               {trainingDay ? t('Träningsdag') : t('Vilodag')}
             </button>
@@ -111,7 +111,7 @@ export function DietHome({
         <button
           type="button"
           onClick={() => onAdd(null)}
-          className="h-14 rounded-2xl border-2 border-ink bg-surface leading-tight font-semibold"
+          className="h-14 rounded-full bg-surface px-3 leading-tight font-semibold"
         >
           {t('Utan streckkod')}
         </button>
@@ -126,9 +126,9 @@ export function DietHome({
                 key={entry.refId}
                 type="button"
                 onClick={() => onAddAgain(entry)}
-                className="flex h-11 max-w-56 shrink-0 items-center rounded-xl bg-surface px-3.5 font-medium"
+                className="flex h-11 max-w-56 shrink-0 items-center rounded-full bg-surface px-4 font-semibold"
               >
-                <span className="truncate">{entry.name}</span>
+                <span className="truncate">+ {entry.name}</span>
               </button>
             ))}
           </div>
@@ -147,7 +147,7 @@ export function DietHome({
         return (
           <section key={meal.id} className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl font-bold">{t(meal.label)}</h2>
+              <h2 className="text-xl font-bold">{t(meal.label)}</h2>
               <span className="flex items-center gap-3">
                 {eaten.length > 0 && <span className="text-muted">{total(sum(eaten.map(entryNutrients)))}</span>}
                 {canCopy && (
@@ -164,14 +164,14 @@ export function DietHome({
                   type="button"
                   onClick={() => onAdd(meal.id)}
                   aria-label={t('Lägg till, {meal}', { meal: t(meal.label).toLocaleLowerCase(locale()) })}
-                  className="flex size-11 items-center justify-center rounded-xl bg-surface text-2xl font-semibold"
+                  className="flex size-11 items-center justify-center rounded-full bg-surface text-2xl font-semibold"
                 >
                   +
                 </button>
               </span>
             </div>
             {eaten.length > 0 && (
-              <ul className="flex flex-col rounded-2xl bg-surface">
+              <ul className="flex flex-col rounded-3xl bg-surface">
                 {eaten.map((entry) => {
                   const nutrients = entryNutrients(entry)
                   return (
@@ -203,13 +203,13 @@ export function DietHome({
 
       <section className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-2xl font-bold">{t('Mina recept')}</h2>
+          <h2 className="text-xl font-bold">{t('Mina recept')}</h2>
           <button type="button" onClick={onNewRecipe} className={linkButton}>
             {t('Nytt recept')}
           </button>
         </div>
         {diet.recipes.length > 0 && (
-          <ul className="flex flex-col rounded-2xl bg-surface">
+          <ul className="flex flex-col rounded-3xl bg-surface">
             {diet.recipes.map((recipe) => (
               <li key={recipe.id} className="border-b border-line last:border-b-0">
                 <button

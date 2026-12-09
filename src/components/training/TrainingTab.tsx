@@ -36,11 +36,13 @@ type TrainingTabProps = {
   profile: Profile
   /** After a refresh in a running workout. */
   startInWorkout: boolean
+  /** A workout just started from Idag, before Firestore has it. */
+  startWith: Workout | null
   /** True while a workout fills the screen, so the app can hide the bottom menu. */
   onImmersiveChange: (immersive: boolean) => void
 }
 
-export function TrainingTab({ uid, profile, startInWorkout, onImmersiveChange }: TrainingTabProps) {
+export function TrainingTab({ uid, profile, startInWorkout, startWith, onImmersiveChange }: TrainingTabProps) {
   const training = useTraining(uid)
   const now = useNow(60_000)
   const [view, setView] = useState<View>({ kind: startInWorkout ? 'workout' : 'home' })
@@ -49,7 +51,7 @@ export function TrainingTab({ uid, profile, startInWorkout, onImmersiveChange }:
   const [choosingLog, setChoosingLog] = useState(false)
   // A workout just started is used at once instead of waiting for Firestore's snapshot: a second tap on
   // "Starta pass" then sees it and cannot start a duplicate.
-  const [started, setStarted] = useState<Workout | null>(null)
+  const [started, setStarted] = useState<Workout | null>(startWith)
   const active = started ?? training.active
   const home = () => {
     setStarted(null)

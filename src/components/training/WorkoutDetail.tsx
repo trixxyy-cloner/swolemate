@@ -43,7 +43,7 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
           {/* Logged afterwards, it has no length. */}
           {minutes !== null && minutes > 0 && `, ${minutes} min`}
         </p>
-        <h1 className="font-display text-title leading-none font-extrabold">{workout.name}</h1>
+        <h1 className="text-title leading-tight font-bold tracking-tight">{workout.name}</h1>
         <p className="text-muted">
           {t('{n} set, {kg} kg totalt', { n: workoutSetCount(workout), kg: formatKg(workoutVolume(workout)) })}
         </p>
@@ -67,7 +67,7 @@ export function WorkoutDetail({ uid, workout, history, exercises, now, onBack, o
                   <span className="font-semibold">{exercise.name}</span>
                   {records.has(item.exerciseId) && (
                     <span className="flex items-center gap-1 text-sm font-semibold">
-                      <TrophyIcon className="size-4.5 text-plate-green" />
+                      <TrophyIcon className="size-4.5 text-link" />
                       {t('Personbästa')}
                     </span>
                   )}

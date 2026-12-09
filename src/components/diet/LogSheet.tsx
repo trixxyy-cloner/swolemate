@@ -63,7 +63,7 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
               onFocus={(event) => event.currentTarget.select()}
               aria-invalid={amount === null}
               aria-describedby={`${id}-result`}
-              className="h-14 w-full min-w-0 rounded-xl bg-bg text-center font-display text-4xl font-extrabold outline-none focus:ring-2 focus:ring-plate-blue"
+              className="h-14 w-full min-w-0 rounded-xl bg-bg text-center font-display text-4xl font-extrabold outline-none focus:ring-2 focus:ring-accent"
             />
             <button type="button" onClick={() => step(1)} aria-label={t('Öka mängden')} className={stepButton}>
               +

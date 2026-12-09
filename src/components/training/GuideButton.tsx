@@ -3,7 +3,7 @@ import { GUIDES } from '../../data/guides.ts'
 import type { Exercise } from '../../lib/exercises.ts'
 import { getLanguage, t } from '../../lib/i18n.ts'
 import { InfoIcon } from '../icons.tsx'
-import { Sheet, linkButton, secondaryButton } from './ui.tsx'
+import { Sheet, linkButton, primaryButton } from './ui.tsx'
 
 type GuideButtonProps = {
   exercise: Exercise
@@ -32,22 +32,25 @@ export function GuideButton({ exercise, compact = false }: GuideButtonProps) {
       {open && (
         <Sheet title={exercise.name} onClose={() => setOpen(false)}>
           <p className="text-muted">{t('Tränar: {muscles}', { muscles: works })}</p>
-          <ol className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+          <ol className="flex flex-col gap-4 py-2">
             {[start, move, back].map((step, i) => (
-              <li key={step} className="flex gap-3">
-                <span aria-hidden="true" className="w-4 shrink-0 font-display text-2xl leading-6 font-extrabold">
+              <li key={step} className="flex gap-3.5 leading-relaxed">
+                <span
+                  aria-hidden="true"
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-extrabold ${i === 0 ? 'bg-accent text-on-accent' : 'bg-surface'}`}
+                >
                   {i + 1}
                 </span>
                 {step}
               </li>
             ))}
           </ol>
-          <div className="rounded-2xl bg-tint p-4">
-            <p className="font-semibold">{t('Tänk på')}</p>
-            <p>{tip}</p>
+          <div className="flex flex-col gap-1 rounded-2xl bg-surface px-4.5 py-4">
+            <p className="text-sm font-bold text-link">{t('Tänk på')}</p>
+            <p className="leading-relaxed">{tip}</p>
           </div>
-          <button type="button" onClick={() => setOpen(false)} className={`${secondaryButton} shrink-0`}>
-            {t('Stäng')}
+          <button type="button" onClick={() => setOpen(false)} className={`${primaryButton} mt-2 shrink-0`}>
+            {t('Uppfattat')}
           </button>
         </Sheet>
       )}

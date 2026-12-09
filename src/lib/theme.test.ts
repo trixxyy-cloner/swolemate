@@ -22,8 +22,8 @@ describe('stored theme', () => {
 
   afterEach(() => values.clear())
 
-  test('defaults to system when nothing is stored', () => {
-    expect(readStoredTheme()).toBe('system')
+  test('defaults to dark when nothing is stored', () => {
+    expect(readStoredTheme()).toBe('dark')
   })
 
   test('reads back a stored choice', () => {
@@ -33,6 +33,6 @@ describe('stored theme', () => {
 
   test('ignores a garbage stored value', () => {
     values.set('swolemate.theme', 'blue')
-    expect(readStoredTheme()).toBe('system')
+    expect(readStoredTheme()).toBe('dark')
   })
 })

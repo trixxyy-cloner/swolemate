@@ -27,7 +27,7 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
     return (
       <div className="flex flex-col gap-4">
         <ScreenHeader title={t('Mina livsmedel')} onBack={close} />
-        <h1 className="font-display text-title leading-none font-extrabold">{food ? t('Ändra') : t('Nytt livsmedel')}</h1>
+        <h1 className="text-title leading-tight font-bold tracking-tight">{food ? t('Ändra') : t('Nytt livsmedel')}</h1>
         <FoodForm uid={uid} food={food} proteinOnly={proteinOnly} onSaved={close} onCancel={close} />
         {food && (
           <button type="button" onClick={() => setConfirmDelete(true)} className={`${secondaryButton} text-plate-red`}>
@@ -59,7 +59,7 @@ export function MyFoods({ uid, foods, proteinOnly, backLabel, onBack }: MyFoodsP
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={backLabel} onBack={onBack} />
-      <h1 className="font-display text-title leading-none font-extrabold">{t('Mina livsmedel')}</h1>
+      <h1 className="text-title leading-tight font-bold tracking-tight">{t('Mina livsmedel')}</h1>
       {foods.length === 0 ? (
         <p className="text-muted">{t('Här samlas dina egna livsmedel och dina favoriter.')}</p>
       ) : (

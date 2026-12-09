@@ -32,6 +32,7 @@ import { CheckIcon, TrophyIcon } from '../icons.tsx'
 import { ExercisePicker } from './ExercisePicker.tsx'
 import { GuideButton } from './GuideButton.tsx'
 import { PlateBar } from './PlateBar.tsx'
+import { RestScreen } from './RestScreen.tsx'
 import { Sheet, Stepper, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
 type ActiveWorkoutProps = {
@@ -68,6 +69,8 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
   const [draft, setDraft] = useState<{ weight: number; reps: number } | null>(null)
   const [warmup, setWarmup] = useState(false)
   const [panel, setPanel] = useState<'none' | 'exercises' | 'finish' | 'picker'>('none')
+  // True when the person left the rest screen to change the next set; the rest goes on in a small bar.
+  const [peek, setPeek] = useState(false)
   const rest = useRestTimer(initial.id)
   const now = useNow(30_000)
   useWakeLock()
@@ -219,7 +222,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <h1 className="font-display text-4xl leading-none font-extrabold">{workout.name}</h1>
+        <h1 className="text-[32px] leading-tight font-bold tracking-tight">{workout.name}</h1>
         <p className="text-muted">{t('Lägg till övningarna allteftersom du kör dem.')}</p>
         <button type="button" onClick={() => setPanel('picker')} className={primaryButton}>
           {t('Lägg till övning')}
@@ -249,6 +252,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
     const { session: next, rest: shouldRest } = logInSession(latest.current, set)
     commit(next)
     if (shouldRest && restTimer) rest.start(next.workout.restSeconds)
+    setPeek(false)
     resetInputs()
   }
 
@@ -263,19 +267,45 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
 
   // Warm-ups are not counted, so the working sets are numbered 1, 2, 3 around them.
   const setNumbers = current.sets.map((_, i) => current.sets.slice(0, i + 1).filter((s) => !s.warmup).length)
+
+  if (rest.resting && !peek) {
+    const followingExercise = following === null ? null : findExercise(exercises, workout.exercises[following]?.exerciseId ?? '')
+    return (
+      <div className="flex flex-col gap-3.5">
+        {header}
+        <RestScreen
+          remaining={rest.remaining}
+          total={rest.total}
+          nextTitle={
+            !done
+              ? t('{name}, set {n}', { name: exercise.name, n: working.length + 1 })
+              : followingExercise
+                ? followingExercise.name
+                : t('Avsluta passet')
+          }
+          nextDetail={!done ? setLabel(values.reps) : ''}
+          onExtend={() => rest.extend(30)}
+          onSkip={rest.skip}
+          onChange={() => setPeek(true)}
+        />
+        {panels}
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-3.5">
       {header}
 
       <div className="flex flex-col gap-0.5">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
+          <h1 className="text-[32px] leading-tight font-bold tracking-tight">{exercise.name}</h1>
           <GuideButton exercise={exercise} />
         </div>
         <p className="text-muted">{last ? t('Förra gången: {sets}', { sets: formatSets(last, exercise.kind) }) : t('Första gången, välj en vikt du klarar med god form.')}</p>
         {suggested !== null && workingSets(current).length === 0 && (
           <p className="flex items-center gap-1.5 font-semibold">
-            <TrophyIcon className="size-4.5 shrink-0 text-plate-green" />
+            <TrophyIcon className="size-4.5 shrink-0 text-link" />
             {t('Alla reps två pass i rad. Dags för +2,5 kg.')}
           </p>
         )}
@@ -313,7 +343,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
                 {formatSets([s], exercise.kind)}
                 {s.rpe !== null && <span className="text-sm font-medium text-muted"> RPE {s.rpe}</span>}
               </span>
-              <CheckIcon className="size-5.5 text-plate-green" />
+              <CheckIcon className="size-5.5 text-link" />
             </li>
           )
         })}
@@ -367,14 +397,14 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
 
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-2.5 bg-bg px-5 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         {rest.resting && (
-          <div className="flex items-center justify-between rounded-2xl bg-plate-yellow py-2.5 pr-2.5 pl-4.5 text-plate-black">
+          <div className="flex items-center justify-between rounded-3xl bg-surface py-2.5 pr-2.5 pl-5">
             <div className="flex flex-col">
-              <span className="text-sm font-medium">{t('Vila')}</span>
-              <span role="timer" className="font-display text-4xl leading-none font-extrabold">
+              <span className="text-sm text-muted">{t('Vila')}</span>
+              <span role="timer" className="text-[26px] leading-none font-extrabold text-link">
                 {formatClock(rest.remaining)}
               </span>
             </div>
-            <button type="button" onClick={rest.skip} className="h-12 rounded-xl bg-hero px-4.5 font-semibold text-chalk">
+            <button type="button" onClick={rest.skip} className="h-12 rounded-full bg-raised px-5 font-semibold">
               {t('Hoppa över')}
             </button>
           </div>
@@ -394,7 +424,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
             </button>
           </>
         ) : (
-          <button type="button" onClick={log} className={`${primaryButton} h-15`}>
+          <button type="button" onClick={log} className={`${primaryButton} h-16`}>
             {warmup ? t('Klart, uppvärmning') : t('Klart, set {n}', { n: working.length + 1 })}
           </button>
         )}

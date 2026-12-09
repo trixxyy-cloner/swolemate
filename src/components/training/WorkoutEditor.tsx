@@ -62,7 +62,7 @@ export function WorkoutEditor({ uid, workout, history, exercises, now, backLabel
       <ScreenHeader title={backLabel} onBack={() => (changed ? setConfirmLeave(true) : onBack())} />
       <div className="flex flex-col gap-0.5">
         <p className="text-muted">{isNew ? t('Logga i efterhand') : t('Ändra passet')}</p>
-        <h1 className="font-display text-title leading-none font-extrabold">{workout.name}</h1>
+        <h1 className="text-title leading-tight font-bold tracking-tight">{workout.name}</h1>
       </div>
 
       <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-4">
@@ -79,7 +79,7 @@ export function WorkoutEditor({ uid, workout, history, exercises, now, backLabel
             setDay(next)
             setChanged(true)
           }}
-          className="h-11 rounded-lg bg-bg px-2 font-semibold outline-none focus:ring-2 focus:ring-plate-blue"
+          className="h-11 rounded-lg bg-bg px-2 font-semibold outline-none focus:ring-2 focus:ring-accent"
         />
       </div>
 
@@ -175,7 +175,7 @@ function ExerciseCard({ draft, exercise, showErrors, onChange, onRemove }: Exerc
         const badWeight = showErrors && readSet({ ...set, reps: '1' }, exercise.kind) === null
         const badReps = showErrors && readSet({ ...set, weight: '0' }, exercise.kind) === null
         const input = (invalid: boolean) =>
-          `h-12 w-full min-w-0 rounded-xl bg-bg text-center text-lg font-semibold outline-none focus:ring-2 focus:ring-plate-blue ${invalid ? 'ring-2 ring-plate-red' : ''}`
+          `h-12 w-full min-w-0 rounded-xl bg-bg text-center text-lg font-semibold outline-none focus:ring-2 focus:ring-accent ${invalid ? 'ring-2 ring-plate-red' : ''}`
         return (
           <div key={i} className={`grid items-center gap-2 ${columns}`}>
             <span className="text-sm text-muted">{name}</span>

@@ -68,7 +68,7 @@ export function WeightChart({ points, from, to }: { points: TrendPoint[]; from: 
         onPointerLeave={(event) => {
           if (event.pointerType === 'mouse') setActiveDate(null)
         }}
-        className="w-full touch-pan-y rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-plate-yellow"
+        className="w-full touch-pan-y rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-accent"
       >
         {ticks.map((tick) => (
           <g key={tick}>

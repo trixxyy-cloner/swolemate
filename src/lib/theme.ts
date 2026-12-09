@@ -4,7 +4,7 @@ export type ResolvedTheme = 'light' | 'dark'
 const STORAGE_KEY = 'swolemate.theme'
 
 // Same values as --color-bg in index.css; the browser bar should match the page.
-const BROWSER_BAR_COLOR: Record<ResolvedTheme, string> = { light: '#F1F2EE', dark: '#14181C' }
+const BROWSER_BAR_COLOR: Record<ResolvedTheme, string> = { light: '#F4F4F2', dark: '#111213' }
 
 export function isThemeChoice(value: unknown): value is ThemeChoice {
   return value === 'light' || value === 'dark' || value === 'system'
@@ -23,7 +23,7 @@ export function applyTheme(resolved: ResolvedTheme): void {
 /** Kept on the phone too, so the right theme paints before Firestore has answered. */
 export function readStoredTheme(): ThemeChoice {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return isThemeChoice(stored) ? stored : 'system'
+  return isThemeChoice(stored) ? stored : 'dark'
 }
 
 export function storeTheme(choice: ThemeChoice): void {

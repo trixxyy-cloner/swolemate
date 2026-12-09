@@ -58,10 +58,23 @@ export function useRestTimer(workoutId: string) {
     [workoutId],
   )
 
+  /** More rest now, for when the last set was heavier than planned. */
+  const extend = useCallback(
+    (seconds: number) => {
+      setRest((current) => {
+        if (current === null) return current
+        const next = { endsAt: current.endsAt + seconds * 1000, seconds: current.seconds + seconds }
+        store({ id: workoutId, ...next })
+        return next
+      })
+    },
+    [workoutId],
+  )
+
   const skip = useCallback(() => {
     setRest(null)
     store(null)
   }, [])
 
-  return { resting: remaining > 0, remaining, start, skip }
+  return { resting: remaining > 0, remaining, total: rest?.seconds ?? 0, start, extend, skip }
 }

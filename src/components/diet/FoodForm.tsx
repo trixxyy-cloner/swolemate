@@ -82,7 +82,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
         value={values.name}
         onChange={(event) => change('name', event.target.value)}
         autoFocus={food === null}
-        className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
+        className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-accent"
       />
 
       <h2 className="text-sm font-semibold text-muted">{t('Innehåll per 100 g')}</h2>
@@ -97,7 +97,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
                 autoComplete="off"
                 value={values[key]}
                 onChange={(event) => change(key, event.target.value)}
-                className="w-20 rounded-lg bg-bg px-2 py-1.5 text-right font-semibold outline-none focus:ring-2 focus:ring-plate-blue"
+                className="w-20 rounded-lg bg-bg px-2 py-1.5 text-right font-semibold outline-none focus:ring-2 focus:ring-accent"
               />
               <span className="w-9 text-muted">{unit}</span>
             </span>

@@ -11,8 +11,8 @@ describe('parseProfile', () => {
   })
 
   test('keeps a valid theme and drops an unknown one', () => {
-    expect(parseProfile({ theme: 'dark' }).theme).toBe('dark')
-    expect(parseProfile({ theme: 'blue' }).theme).toBe('system')
+    expect(parseProfile({ theme: 'light' }).theme).toBe('light')
+    expect(parseProfile({ theme: 'blue' }).theme).toBe('dark')
   })
 
   test('fills missing targets from the defaults one by one', () => {

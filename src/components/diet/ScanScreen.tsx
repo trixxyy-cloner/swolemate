@@ -129,7 +129,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
                 }}
                 aria-invalid={typedWrong}
                 aria-describedby={typedWrong ? `${id}-error` : undefined}
-                className="h-12 w-full min-w-0 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
+                className="h-12 w-full min-w-0 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-accent"
               />
               <button type="submit" className={secondaryButton}>
                 {t('Sök')}

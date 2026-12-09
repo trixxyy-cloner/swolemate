@@ -43,7 +43,7 @@ export function LoginScreen({ redirectError, language, onLanguageChange }: Login
       <div className="flex flex-1 flex-col justify-center gap-7">
         <Barbell />
         <div className="flex flex-col items-center gap-2.5 text-center">
-          <h1 className="font-display text-7xl leading-none font-extrabold tracking-tight">Swolemate</h1>
+          <h1 className="text-5xl leading-none font-extrabold tracking-tight">Swolemate</h1>
           <p className="max-w-70 text-lg text-muted">{t('Träning och kost på samma ställe, för dig och gymgänget.')}</p>
         </div>
       </div>
