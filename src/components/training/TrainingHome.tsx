@@ -12,6 +12,7 @@ type TrainingHomeProps = {
   training: Training
   now: number
   onStart: (template: Template | null) => void
+  onLogAfterwards: () => void
   onContinue: () => void
   onOpenTemplate: (id: string) => void
   onNewTemplate: () => void
@@ -25,7 +26,7 @@ function countLabel(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
 }
 
-export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplate, onNewTemplate, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
+export function TrainingHome({ training, now, onStart, onLogAfterwards, onContinue, onOpenTemplate, onNewTemplate, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
   const { templates, workouts, active, exercises } = training
   const next = nextTemplate(templates, workouts)
   const thisWeek = workoutsThisWeek(workouts, now)
@@ -134,6 +135,9 @@ export function TrainingHome({ training, now, onStart, onContinue, onOpenTemplat
             {t('Starta tomt pass')}
           </button>
         )}
+        <button type="button" onClick={onLogAfterwards} className={secondaryButton}>
+          {t('Logga i efterhand')}
+        </button>
       </section>
 
       {record && (

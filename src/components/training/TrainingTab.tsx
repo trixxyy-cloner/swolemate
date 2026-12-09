@@ -4,6 +4,7 @@ import { useNow } from '../../hooks/useNow.ts'
 import { useScreenScroll } from '../../hooks/useScreenScroll.ts'
 import { useTraining } from '../../hooks/useTraining.ts'
 import { t } from '../../lib/i18n.ts'
+import type { Profile } from '../../lib/profile.ts'
 import { newTemplate, type Template } from '../../lib/templates.ts'
 import { newId } from '../../lib/store.ts'
 import { deleteWorkout, saveTemplate, saveWorkout } from '../../lib/trainingStore.ts'
@@ -14,6 +15,7 @@ import { TemplateEditor } from './TemplateEditor.tsx'
 import { TrainingHome } from './TrainingHome.tsx'
 import { ExerciseProgress } from './ExerciseProgress.tsx'
 import { WorkoutDetail } from './WorkoutDetail.tsx'
+import { WorkoutEditor } from './WorkoutEditor.tsx'
 import { Sheet, primaryButton, secondaryButton } from './ui.tsx'
 
 type View =
@@ -21,23 +23,28 @@ type View =
   | { kind: 'template'; id: string }
   | { kind: 'workout' }
   | { kind: 'history'; id: string }
+  | { kind: 'edit'; id: string }
+  // A workout done without the app, only stored once it is filled in.
+  | { kind: 'logAfterwards'; workout: Workout }
   // back: where the progress screen returns to.
   | { kind: 'exercise'; id: string; back: { kind: 'home' } | { kind: 'history'; id: string } }
 
 type TrainingTabProps = {
   uid: string
+  profile: Profile
   /** After a refresh in a running workout. */
   startInWorkout: boolean
   /** True while a workout fills the screen, so the app can hide the bottom menu. */
   onImmersiveChange: (immersive: boolean) => void
 }
 
-export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: TrainingTabProps) {
+export function TrainingTab({ uid, profile, startInWorkout, onImmersiveChange }: TrainingTabProps) {
   const training = useTraining(uid)
   const now = useNow(60_000)
   const [view, setView] = useState<View>({ kind: startInWorkout ? 'workout' : 'home' })
   // The template someone tried to start while another workout was running (null = empty workout).
   const [pendingStart, setPendingStart] = useState<{ template: Template | null } | null>(null)
+  const [choosingLog, setChoosingLog] = useState(false)
   // A workout just started is used at once instead of waiting for Firestore's snapshot: a second tap on
   // "Starta pass" then sees it and cannot start a duplicate.
   const [started, setStarted] = useState<Workout | null>(null)
@@ -49,12 +56,14 @@ export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: Training
 
   // Leaving a running workout only goes to the start screen; it goes on until it is finished there.
   useBack(home, view.kind !== 'home')
-  // Progress opened from a workout lies one step further in, on top of that workout.
-  const fromWorkout = view.kind === 'exercise' && view.back.kind === 'history' ? view.back : null
+  // Progress and editing opened from a workout lie one step further in, on top of that workout.
+  const fromWorkout: View | null =
+    view.kind === 'edit' ? { kind: 'history', id: view.id } : view.kind === 'exercise' && view.back.kind === 'history' ? view.back : null
   useBack(() => fromWorkout && setView(fromWorkout), fromWorkout !== null)
   useScreenScroll('id' in view ? `${view.kind}-${view.id}` : view.kind)
 
-  const immersive = view.kind === 'workout' && active !== null
+  // Also while filling in a workout, as a slip on the menu would lose what is typed.
+  const immersive = (view.kind === 'workout' && active !== null) || view.kind === 'edit' || view.kind === 'logAfterwards'
   useEffect(() => {
     // Until the workouts are here, a refreshed workout only looks as if it were gone.
     if (!training.loading) onImmersiveChange(immersive)
@@ -72,6 +81,11 @@ export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: Training
     else begin(template)
   }
 
+  function logAfterwards(template: Template | null) {
+    setChoosingLog(false)
+    setView({ kind: 'logAfterwards', workout: startWorkout(newId(uid, 'workouts'), template, Date.now()) })
+  }
+
   function createTemplate() {
     const template = newTemplate(newId(uid, 'templates'), Date.now())
     saveTemplate(uid, template)
@@ -83,6 +97,20 @@ export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: Training
   return (
     <>
       {renderView()}
+      {choosingLog && (
+        <Sheet title={t('Vad körde du?')} onClose={() => setChoosingLog(false)}>
+          {training.templates
+            .filter((template) => template.exercises.length > 0)
+            .map((template) => (
+              <button key={template.id} type="button" onClick={() => logAfterwards(template)} className={secondaryButton}>
+                {template.name}
+              </button>
+            ))}
+          <button type="button" onClick={() => logAfterwards(null)} className={`${secondaryButton} text-link`}>
+            {t('Något annat')}
+          </button>
+        </Sheet>
+      )}
       {pendingStart && active && (
         <Sheet title={t('Du har redan ett pass igång')} onClose={() => setPendingStart(null)}>
           <p className="text-muted">{t('{name} är inte avslutat.', { name: active.name })}</p>
@@ -122,6 +150,7 @@ export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: Training
           workout={active}
           exercises={training.exercises}
           history={training.workouts}
+          restTimer={profile.restTimer}
           onDone={home}
         />
       )
@@ -154,10 +183,42 @@ export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: Training
             exercises={training.exercises}
             now={now}
             onBack={home}
+            onEdit={() => setView({ kind: 'edit', id: workout.id })}
             onOpenExercise={(id) => setView({ kind: 'exercise', id, back: { kind: 'history', id: workout.id } })}
           />
         )
       }
+    }
+
+    if (view.kind === 'edit') {
+      const workout = training.workouts.find((w) => w.id === view.id)
+      if (workout) {
+        return (
+          <WorkoutEditor
+            uid={uid}
+            workout={workout}
+            history={training.workouts}
+            exercises={training.exercises}
+            now={now}
+            backLabel={t('Passet')}
+            onBack={() => setView({ kind: 'history', id: workout.id })}
+          />
+        )
+      }
+    }
+
+    if (view.kind === 'logAfterwards') {
+      return (
+        <WorkoutEditor
+          uid={uid}
+          workout={view.workout}
+          history={training.workouts}
+          exercises={training.exercises}
+          now={now}
+          backLabel={t('Träning')}
+          onBack={home}
+        />
+      )
     }
 
     if (view.kind === 'exercise') {
@@ -179,6 +240,7 @@ export function TrainingTab({ uid, startInWorkout, onImmersiveChange }: Training
         training={training}
         now={now}
         onStart={start}
+        onLogAfterwards={() => setChoosingLog(true)}
         onContinue={() => setView({ kind: 'workout' })}
         onOpenTemplate={(id) => setView({ kind: 'template', id })}
         onNewTemplate={createTemplate}

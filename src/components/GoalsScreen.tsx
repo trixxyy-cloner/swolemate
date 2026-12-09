@@ -2,6 +2,7 @@ import { t } from '../lib/i18n.ts'
 import { LIMITS, saveProfile, type Profile, type Targets } from '../lib/profile.ts'
 import { GoalRow } from './GoalRow.tsx'
 import { Section } from './Section.tsx'
+import { SwitchRow } from './SwitchRow.tsx'
 import { ScreenHeader } from './training/ui.tsx'
 
 type GoalsScreenProps = { uid: string; profile: Profile; onBack: () => void }
@@ -45,19 +46,7 @@ export function GoalsScreen({ uid, profile, onBack }: GoalsScreenProps) {
         </div>
       </Section>
 
-      <div className="flex min-h-14 items-center justify-between rounded-2xl bg-surface px-4">
-        <span id="protein-only">{t('Räkna bara protein')}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={proteinOnly}
-          aria-labelledby="protein-only"
-          onClick={() => saveProfile(uid, { proteinOnly: !proteinOnly })}
-          className={`flex h-8 w-13 rounded-full p-0.75 ${proteinOnly ? 'justify-end bg-plate-blue' : 'justify-start bg-muted'}`}
-        >
-          <span className="size-6.5 rounded-full bg-white" />
-        </button>
-      </div>
+      <SwitchRow label={t('Räkna bara protein')} on={proteinOnly} onChange={(on) => saveProfile(uid, { proteinOnly: on })} />
     </div>
   )
 }

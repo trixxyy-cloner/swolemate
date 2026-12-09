@@ -39,6 +39,7 @@ type ActiveWorkoutProps = {
   exercises: Exercise[]
   /** Finished workouts, for "Förra gången". */
   history: Workout[]
+  restTimer: boolean
   onDone: () => void
 }
 
@@ -57,7 +58,7 @@ function nextWithSetsLeft(workout: Workout, index: number): number | null {
   return null
 }
 
-export function ActiveWorkout({ uid, workout: initial, exercises, history, onDone }: ActiveWorkoutProps) {
+export function ActiveWorkout({ uid, workout: initial, exercises, history, restTimer, onDone }: ActiveWorkoutProps) {
   // The screen owns the running workout. Every change builds on the newest version kept here, not on
   // the Firestore snapshot, which can lag behind fast taps on a slow phone and would drop a set.
   const [session, setSession] = useState(() => openSession(initial))
@@ -246,7 +247,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, onDon
     const set = { weight: timed ? 0 : values.weight, reps: values.reps, rpe: null, warmup }
     const { session: next, rest: shouldRest } = logInSession(latest.current, set)
     commit(next)
-    if (shouldRest) rest.start(next.workout.restSeconds)
+    if (shouldRest && restTimer) rest.start(next.workout.restSeconds)
     resetInputs()
   }
 
