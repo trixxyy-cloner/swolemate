@@ -124,9 +124,9 @@ export const EN = {
   'Starta pass': 'Start workout',
   'Lägg till övningar': 'Add exercises',
   'Kom igång': 'Get started',
-  'Gör ett schema med dina övningar, eller kör ett eget pass direkt.':
-    'Make a routine with your exercises, or just start a workout.',
-  'Gör ditt första schema': 'Make your first routine',
+  'Välj ett färdigt program för gymmet eller hemma, eller gör ett eget schema.':
+    'Pick a ready-made program for the gym or home, or make your own routine.',
+  'Se färdiga program': 'See ready-made programs',
   'Mina scheman': 'My routines',
   'Nytt schema': 'New routine',
   'Namnlöst schema': 'Untitled routine',
@@ -144,6 +144,24 @@ export const EN = {
   '{name} är inte avslutat.': '{name} is not finished.',
   'Fortsätt det passet': 'Continue that workout',
   'Släng det och starta nytt': 'Discard it and start a new one',
+
+  // Ready-made programs
+  'Färdiga program': 'Ready-made programs',
+  'På gymmet': 'At the gym',
+  Hemma: 'At home',
+  'Träna 2 till 3 dagar i veckan, med minst en vilodag emellan.': 'Train 2 to 3 days a week, with at least one rest day in between.',
+  'Varva pass A och B. Appen föreslår det som står på tur.': 'Alternate workouts A and B. The app suggests the one that is up next.',
+  'Välj en vikt där du hade orkat ett par reps till.': 'Pick a weight where you could have done a couple more reps.',
+  'Tränar du en sida i taget räknas reps per sida.': 'When you train one side at a time, reps are per side.',
+  'Välj programmet': 'Choose this program',
+  'Finns i dina scheman': 'In your routines',
+  Maskiner: 'Machines',
+  'Lättast att börja med. Maskinerna styr rörelsen åt dig.': 'The easiest start. The machines guide the movement for you.',
+  'Fria vikter': 'Free weights',
+  'Skivstång och hantlar. Kräver mer teknik, så börja lätt.': 'Barbell and dumbbells. Takes more technique, so start light.',
+  'Allt du behöver är ett par hantlar, gärna med vikter du kan ändra.': 'All you need is a pair of dumbbells, preferably adjustable.',
+  'Ingen utrustning alls. Ryggen får lite mindre än i de andra programmen.':
+    'No equipment at all. Your back gets a little less than in the other programs.',
 
   // Routine editor
   'Namn på schemat': 'Name of the routine',

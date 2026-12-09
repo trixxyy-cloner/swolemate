@@ -16,6 +16,7 @@ type TrainingHomeProps = {
   onContinue: () => void
   onOpenTemplate: (id: string) => void
   onNewTemplate: () => void
+  onOpenPrograms: () => void
   onOpenWorkout: (id: string) => void
   onOpenExercise: (exerciseId: string) => void
 }
@@ -26,7 +27,7 @@ function countLabel(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
 }
 
-export function TrainingHome({ training, now, onStart, onLogAfterwards, onContinue, onOpenTemplate, onNewTemplate, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
+export function TrainingHome({ training, now, onStart, onLogAfterwards, onContinue, onOpenTemplate, onNewTemplate, onOpenPrograms, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
   const { templates, workouts, active, exercises } = training
   const next = nextTemplate(templates, workouts)
   const thisWeek = workoutsThisWeek(workouts, now)
@@ -91,9 +92,9 @@ export function TrainingHome({ training, now, onStart, onLogAfterwards, onContin
       ) : (
         <div className="flex flex-col gap-3.5 rounded-2xl bg-hero p-5 text-chalk">
           <h2 className="font-display text-4xl leading-none font-extrabold">{t('Kom igång')}</h2>
-          <p className="text-chalk-muted">{t('Gör ett schema med dina övningar, eller kör ett eget pass direkt.')}</p>
-          <button type="button" onClick={onNewTemplate} className={primaryButton}>
-            {t('Gör ditt första schema')}
+          <p className="text-chalk-muted">{t('Välj ett färdigt program för gymmet eller hemma, eller gör ett eget schema.')}</p>
+          <button type="button" onClick={onOpenPrograms} className={primaryButton}>
+            {t('Se färdiga program')}
           </button>
         </div>
       )}
@@ -129,6 +130,11 @@ export function TrainingHome({ training, now, onStart, onLogAfterwards, onContin
               )
             })}
           </ul>
+        )}
+        {templates.length > 0 && (
+          <button type="button" onClick={onOpenPrograms} className={secondaryButton}>
+            {t('Färdiga program')}
+          </button>
         )}
         {!active && (
           <button type="button" onClick={() => onStart(null)} className={secondaryButton}>

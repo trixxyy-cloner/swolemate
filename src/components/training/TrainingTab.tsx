@@ -11,6 +11,7 @@ import { deleteWorkout, saveTemplate, saveWorkout } from '../../lib/trainingStor
 import { startWorkout, type Workout } from '../../lib/workout.ts'
 import { Loader } from '../Loader.tsx'
 import { ActiveWorkout } from './ActiveWorkout.tsx'
+import { ProgramList } from './ProgramList.tsx'
 import { TemplateEditor } from './TemplateEditor.tsx'
 import { TrainingHome } from './TrainingHome.tsx'
 import { ExerciseProgress } from './ExerciseProgress.tsx'
@@ -21,6 +22,7 @@ import { Sheet, primaryButton, secondaryButton } from './ui.tsx'
 type View =
   | { kind: 'home' }
   | { kind: 'template'; id: string }
+  | { kind: 'programs' }
   | { kind: 'workout' }
   | { kind: 'history'; id: string }
   | { kind: 'edit'; id: string }
@@ -172,6 +174,20 @@ export function TrainingTab({ uid, profile, startInWorkout, onImmersiveChange }:
       }
     }
 
+    if (view.kind === 'programs') {
+      return (
+        <ProgramList
+          templates={training.templates}
+          exercises={training.exercises}
+          onBack={home}
+          onAdd={(templates) => {
+            for (const template of templates) saveTemplate(uid, template)
+            home()
+          }}
+        />
+      )
+    }
+
     if (view.kind === 'history') {
       const workout = training.workouts.find((w) => w.id === view.id)
       if (workout) {
@@ -244,6 +260,7 @@ export function TrainingTab({ uid, profile, startInWorkout, onImmersiveChange }:
         onContinue={() => setView({ kind: 'workout' })}
         onOpenTemplate={(id) => setView({ kind: 'template', id })}
         onNewTemplate={createTemplate}
+        onOpenPrograms={() => setView({ kind: 'programs' })}
         onOpenWorkout={(id) => setView({ kind: 'history', id })}
         onOpenExercise={(id) => setView({ kind: 'exercise', id, back: { kind: 'home' } })}
       />
