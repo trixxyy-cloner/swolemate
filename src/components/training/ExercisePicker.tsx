@@ -4,6 +4,7 @@ import { MUSCLES, searchExercises, type Exercise, type Muscle } from '../../lib/
 import { locale, t } from '../../lib/i18n.ts'
 import { CloseIcon } from '../icons.tsx'
 import { CustomExerciseForm } from './CustomExerciseForm.tsx'
+import { GuideButton } from './GuideButton.tsx'
 
 type ExercisePickerProps = {
   uid: string
@@ -70,11 +71,11 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
 
             <ul className="flex flex-col rounded-2xl bg-surface">
               {results.map((exercise) => (
-                <li key={exercise.id} className="border-b border-line last:border-b-0">
+                <li key={exercise.id} className="flex items-center border-b border-line last:border-b-0">
                   <button
                     type="button"
                     onClick={() => onPick(exercise)}
-                    className="flex min-h-14 w-full flex-col items-start justify-center px-4 py-2 text-left"
+                    className="flex min-h-14 grow flex-col items-start justify-center px-4 py-2 text-left"
                   >
                     <span className="font-semibold">{exercise.name}</span>
                     <span className="text-sm text-muted">
@@ -82,6 +83,7 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
                       {exercise.custom && t(', egen')}
                     </span>
                   </button>
+                  <GuideButton exercise={exercise} compact />
                 </li>
               ))}
               {results.length === 0 && <li className="px-4 py-4 text-muted">{t('Ingen övning heter så.')}</li>}

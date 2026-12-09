@@ -3,6 +3,7 @@ import { findExercise, type Exercise } from '../../lib/exercises.ts'
 import { t } from '../../lib/i18n.ts'
 import { exerciseSessions, personalRecords, roundHalf } from '../../lib/progress.ts'
 import { formatKg, formatSets, type Workout } from '../../lib/workout.ts'
+import { GuideButton } from './GuideButton.tsx'
 import { LineChart, type ChartPoint } from './LineChart.tsx'
 import { ScreenHeader } from './ui.tsx'
 
@@ -52,7 +53,10 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
     <div className="flex flex-col gap-4">
       <ScreenHeader title={backLabel} onBack={onBack} />
       <div className="flex flex-col gap-0.5">
-        <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
+          <GuideButton exercise={exercise} />
+        </div>
         <p className="text-muted">
           {latest ? t(sessions.length === 1 ? '1 pass, senast {when}' : '{n} pass, senast {when}', { n: sessions.length, when: relativeDay(latest.date, now) }) : t('Inte loggad än')}
         </p>
