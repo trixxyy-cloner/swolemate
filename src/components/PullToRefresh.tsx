@@ -77,7 +77,7 @@ export function PullToRefresh() {
     >
       <div className="rounded-full bg-surface p-2 shadow-md">
         <div
-          className={`size-6 rounded-full border-3 border-line ${progress === 1 ? 'border-t-plate-blue' : 'border-t-steel'} ${refreshing ? 'animate-spin' : ''}`}
+          className={`size-6 rounded-full border-3 border-line ${progress === 1 ? 'border-t-accent' : 'border-t-steel'} ${refreshing ? 'animate-spin' : ''}`}
           style={refreshing ? undefined : { transform: `rotate(${progress * 270}deg)` }}
         />
       </div>

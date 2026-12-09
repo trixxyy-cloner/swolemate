@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parsePlace } from './lastPlace.ts'
 
-const START = { tab: 'traning', inWorkout: false }
+const START = { tab: 'idag', inWorkout: false }
 
 describe('last place', () => {
   it('returns to the stored tab or workout', () => {
@@ -10,6 +10,6 @@ describe('last place', () => {
   })
 
   it('starts at the first tab without a usable stored place', () => {
-    for (const stored of [null, 'x', 'null', '{"tab":"gone"}']) expect(parsePlace(stored)).toEqual(START)
+    for (const stored of [null, 'x', 'null', '{"tab":"gone"}', '{"tab":"oversikt"}']) expect(parsePlace(stored)).toEqual(START)
   })
 })

@@ -38,7 +38,7 @@ export function WeightCard({ body, until, now, goalKg, onLog }: WeightCardProps)
 
       {latest ? (
         <div className="flex flex-col gap-1">
-          <p className="font-display text-title leading-none font-extrabold">{formatDecimal(latest.average)} kg</p>
+          <p className="text-title leading-tight font-bold tracking-tight">{formatDecimal(latest.average)} kg</p>
           <p className="text-sm text-muted">
             {t('Senast vägd {kg} kg, {when}', { kg: formatDecimal(latest.weight), when: relativeDay(keyToTime(latest.date), now) })}
             {goalKg !== null && t('. Mål {kg} kg', { kg: formatDecimal(goalKg) })}

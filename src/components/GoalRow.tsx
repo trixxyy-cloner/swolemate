@@ -49,7 +49,7 @@ export function GoalRow({ label, unit, value, limits, optional = false, onSave }
             }}
             aria-invalid={invalid}
             aria-describedby={invalid ? `${id}-error` : undefined}
-            className="w-20 rounded-lg bg-bg px-2 py-1.5 text-right font-semibold outline-none focus:ring-2 focus:ring-plate-blue"
+            className="w-20 rounded-lg bg-bg px-2 py-1.5 text-right font-semibold outline-none focus:ring-2 focus:ring-accent"
           />
           <span className="w-9 text-muted">{unit}</span>
         </span>

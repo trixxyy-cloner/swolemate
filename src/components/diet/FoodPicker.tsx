@@ -126,7 +126,7 @@ export function FoodPicker({ uid, title, foods, recipes, proteinOnly, onPick, on
               placeholder={t('Sök, till exempel banan')}
               aria-label={t('Sök livsmedel')}
               autoFocus
-              className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
+              className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-accent"
             />
 
             <button type="button" onClick={onScan} className={`${secondaryButton} gap-2`}>

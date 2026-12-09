@@ -4,10 +4,10 @@ import type { Tab } from '../components/BottomNav.tsx'
 export type Place = { tab: Tab; inWorkout: boolean }
 
 const KEY = 'swolemate.place'
-const TABS: readonly unknown[] = ['traning', 'kost', 'oversikt', 'profil'] satisfies Tab[]
+const TABS: readonly unknown[] = ['idag', 'traning', 'kost', 'profil'] satisfies Tab[]
 
 export function parsePlace(stored: string | null): Place {
-  const start: Place = { tab: 'traning', inWorkout: false }
+  const start: Place = { tab: 'idag', inWorkout: false }
   try {
     const data: unknown = JSON.parse(stored ?? 'null')
     if (typeof data !== 'object' || data === null) return start

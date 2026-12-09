@@ -13,7 +13,7 @@ export function SwitchRow({ label, on, onChange }: SwitchRowProps) {
         aria-checked={on}
         aria-labelledby={id}
         onClick={() => onChange(!on)}
-        className={`flex h-8 w-13 rounded-full p-0.75 ${on ? 'justify-end bg-plate-blue' : 'justify-start bg-muted'}`}
+        className={`flex h-8 w-13 rounded-full p-0.75 ${on ? 'justify-end bg-accent' : 'justify-start bg-muted'}`}
       >
         <span className="size-6.5 rounded-full bg-white" />
       </button>

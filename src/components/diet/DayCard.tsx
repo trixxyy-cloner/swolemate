@@ -13,7 +13,7 @@ function leftLabel(eaten: number, target: number, unit: string): string {
 function Headline({ eaten, target, unit }: { eaten: number; target: number; unit: string }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
-      <span className="font-display text-title leading-none font-extrabold">{formatWhole(eaten)}</span>
+      <span className="text-title leading-tight font-bold tracking-tight">{formatWhole(eaten)}</span>
       <span className="text-muted">
         {t('av {target} {unit}', { target: formatWhole(target), unit })}
       </span>
@@ -24,8 +24,8 @@ function Headline({ eaten, target, unit }: { eaten: number; target: number; unit
 
 function Bar({ value, target, className }: { value: number; target: number; className: string }) {
   return (
-    <div aria-hidden="true" className="h-3.5 overflow-hidden rounded bg-line">
-      <div className={`h-full rounded ${className}`} style={{ width: `${progressPercent(value, target)}%` }} />
+    <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-raised">
+      <div className={`h-full rounded-full ${className}`} style={{ width: `${progressPercent(value, target)}%` }} />
     </div>
   )
 }
@@ -34,25 +34,25 @@ function Bar({ value, target, className }: { value: number; target: number; clas
 export function DayCard({ eaten, targets, trainingDay, proteinOnly }: DayCardProps) {
   if (proteinOnly) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+      <div className="flex flex-col gap-3 rounded-3xl bg-surface p-5">
         <p className="font-semibold">{t('Protein')}</p>
         <Headline eaten={eaten.protein} target={targets.protein} unit="g" />
-        <Bar value={eaten.protein} target={targets.protein} className="bg-plate-blue" />
+        <Bar value={eaten.protein} target={targets.protein} className="bg-accent" />
       </div>
     )
   }
 
   const kcalTarget = trainingDay ? targets.trainingKcal : targets.restKcal
   const macros = [
-    { label: 'Protein', value: eaten.protein, target: targets.protein, color: 'bg-plate-blue' },
-    { label: 'Kolhydrater', value: eaten.carbs, target: targets.carbs, color: 'bg-plate-yellow' },
-    { label: 'Fett', value: eaten.fat, target: targets.fat, color: 'bg-plate-red' },
+    { label: 'Protein', value: eaten.protein, target: targets.protein, color: 'bg-accent' },
+    { label: 'Kolhydrater', value: eaten.carbs, target: targets.carbs, color: 'bg-chart-neutral' },
+    { label: 'Fett', value: eaten.fat, target: targets.fat, color: 'bg-chart-neutral' },
   ] as const
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-3xl bg-surface p-5">
       <Headline eaten={eaten.kcal} target={kcalTarget} unit="kcal" />
-      <Bar value={eaten.kcal} target={kcalTarget} className="bg-ink" />
+      <Bar value={eaten.kcal} target={kcalTarget} className="bg-accent" />
       {macros.map((m) => (
         <div key={m.label} className="flex flex-col gap-1">
           <div className="flex justify-between">

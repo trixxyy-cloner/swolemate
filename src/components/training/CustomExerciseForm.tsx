@@ -35,7 +35,7 @@ export function CustomExerciseForm({ uid, initialName, onCreated, onCancel }: Cu
     onCreated(exercise)
   }
 
-  const field = 'h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue'
+  const field = 'h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-accent'
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">

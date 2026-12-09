@@ -27,7 +27,7 @@ export function WeightSheet({ uid, body, today, onClose }: WeightSheetProps) {
             const next = event.target.value
             if (next !== '' && next <= today) setDate(next)
           }}
-          className="h-11 rounded-lg bg-bg px-2 font-semibold outline-none focus:ring-2 focus:ring-plate-blue"
+          className="h-11 rounded-lg bg-bg px-2 font-semibold outline-none focus:ring-2 focus:ring-accent"
         />
       </div>
       {/* Keyed by day, so choosing another day shows that day's values. */}
@@ -106,7 +106,7 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
               setWeight(event.target.value)
               setError(null)
             }}
-            className="h-14 w-full min-w-0 rounded-xl bg-bg text-center font-display text-4xl font-extrabold outline-none focus:ring-2 focus:ring-plate-blue"
+            className="h-14 w-full min-w-0 rounded-xl bg-bg text-center font-display text-4xl font-extrabold outline-none focus:ring-2 focus:ring-accent"
           />
           <button type="button" onClick={() => step(1)} aria-label={t('Öka vikten')} className={stepButton}>
             +
@@ -130,7 +130,7 @@ function DayForm({ uid, date, body, onClose }: { uid: string; date: string; body
                   setMeasures((current) => ({ ...current, [key]: value }))
                   setError(null)
                 }}
-                className="h-11 w-20 rounded-lg bg-bg px-2 text-right font-semibold outline-none focus:ring-2 focus:ring-plate-blue"
+                className="h-11 w-20 rounded-lg bg-bg px-2 text-right font-semibold outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
           ))}

@@ -76,7 +76,7 @@ export function TemplateEditor({ uid, template, exercises, onBack, onStart, onOp
             if (event.key === 'Enter') event.currentTarget.blur()
           }}
           enterKeyHint="done"
-          className="h-14 rounded-2xl bg-surface px-4 font-display text-3xl font-extrabold outline-none focus:ring-2 focus:ring-plate-blue"
+          className="h-14 rounded-2xl bg-surface px-4 font-display text-3xl font-extrabold outline-none focus:ring-2 focus:ring-accent"
         />
       </div>
 

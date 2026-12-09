@@ -29,8 +29,8 @@ export function SettingsScreen({ uid, profile, onBack }: SettingsScreenProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <ScreenHeader title={t('Profil')} onBack={onBack} />
-      <h1 className="font-display text-title leading-none font-extrabold">{t('Inställningar')}</h1>
+      <ScreenHeader title={t('Jag')} onBack={onBack} />
+      <h1 className="text-title leading-tight font-bold tracking-tight">{t('Inställningar')}</h1>
 
       <Section title={t('Utseende')}>
         <ThemePicker value={profile.theme} onChange={changeTheme} />

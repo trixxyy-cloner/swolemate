@@ -56,7 +56,7 @@ export function ExercisePicker({ uid, exercises, onPick, onClose }: ExercisePick
               placeholder={t('Sök övning')}
               aria-label={t('Sök övning')}
               autoFocus
-              className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-plate-blue"
+              className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-accent"
             />
             <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
               <button type="button" onClick={() => setMuscle(null)} aria-pressed={muscle === null} className={chip(muscle === null)}>

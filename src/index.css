@@ -1,52 +1,57 @@
 @import 'tailwindcss';
 
-/* Self-hosted so the fonts are precached and work offline. Latin covers åäö. */
-@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('/fonts/barlow-400.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('/fonts/barlow-500.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-600.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('/fonts/barlow-condensed-700.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-display: swap; src: url('/fonts/barlow-condensed-800.woff2') format('woff2'); }
+/* Self-hosted so the font is precached and works offline. One variable file, latin covers åäö. */
+@font-face { font-family: 'Manrope'; font-weight: 400 800; font-display: swap; src: url('/fonts/manrope.woff2') format('woff2'); }
 
-/* Light is the default; data-theme="dark" on <html> swaps every surface color.
-   Plate colors stay the same in both themes, like the real bumper plates. */
+/* Dark is the main look ("calm and dark"); light keeps the same layout for bright days.
+   data-theme on <html> swaps every surface color. */
 :root {
   color-scheme: light;
-  --sm-bg: #f1f2ee;
+  --sm-bg: #f4f4f2;
   --sm-surface: #ffffff;
-  --sm-ink: #1d2228;
-  --sm-muted: #5b636b;
-  --sm-line: #e3e5e0;
-  --sm-hero: #1d2228;
-  --sm-link: #1f5fbf;
-  --sm-current-set: #e8effa;
-  --sm-chart: #1f5fbf;
-  --sm-chart-neutral: #8c949b;
-  --sm-tint: #fdf3d0;
+  --sm-raised: #ebebe8;
+  --sm-ink: #111213;
+  --sm-muted: #5f6164;
+  --sm-line: #e4e4e0;
+  --sm-hero: #1c1d1f;
+  --sm-link: #3d6b00;
+  --sm-accent: #c8f169;
+  --sm-current-set: #eef8d8;
+  --sm-chart: #3d6b00;
+  --sm-chart-neutral: #8c8e91;
+  --sm-tint: #eef8d8;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --sm-bg: #14181c;
-  --sm-surface: #1f252b;
-  --sm-ink: #eef0ec;
-  --sm-muted: #a3aab1;
-  --sm-line: #2e353c;
-  --sm-hero: #2a323a;
-  --sm-link: #7aa7f0;
-  --sm-current-set: #1e2e46;
-  --sm-chart: #6699e6;
-  --sm-chart-neutral: #6b747d;
-  --sm-tint: #3a3218;
+  --sm-bg: #111213;
+  --sm-surface: #1c1d1f;
+  --sm-raised: #2a2b2e;
+  --sm-ink: #f2f2f0;
+  --sm-muted: #9a9c9e;
+  --sm-line: #26272a;
+  --sm-hero: #1c1d1f;
+  --sm-link: #c8f169;
+  --sm-accent: #c8f169;
+  --sm-current-set: #263016;
+  --sm-chart: #c8f169;
+  --sm-chart-neutral: #6e7073;
+  --sm-tint: #263016;
 }
 
 @theme {
   --color-bg: var(--sm-bg);
   --color-surface: var(--sm-surface);
+  /* A button or field lying on a surface. */
+  --color-raised: var(--sm-raised);
   --color-ink: var(--sm-ink);
   --color-muted: var(--sm-muted);
   --color-line: var(--sm-line);
   --color-hero: var(--sm-hero);
   --color-link: var(--sm-link);
+  /* The one bright color: main buttons and progress. Text on it is always dark. */
+  --color-accent: var(--sm-accent);
+  --color-on-accent: #111213;
   /* The set being logged right now. */
   --color-current-set: var(--sm-current-set);
   /* Chart series: checked for contrast and lightness against each theme surface. */
@@ -55,8 +60,8 @@
   /* Behind good news, such as a streak. */
   --color-tint: var(--sm-tint);
   /* Text on the dark hero card, the same in both themes. */
-  --color-chalk: #f1f2ee;
-  --color-chalk-muted: #b9bfc5;
+  --color-chalk: #f2f2f0;
+  --color-chalk-muted: #b4b6b8;
   --color-plate-red: #d2362b;
   --color-plate-blue: #1f5fbf;
   --color-plate-yellow: #f2b705;
@@ -67,7 +72,7 @@
   --color-steel-dark: #5b636b;
 
   --text-nav: 13px;
-  --text-title: 44px;
+  --text-title: 34px;
 
   --animate-fade: fade 200ms ease-out;
   --animate-screen: screen 200ms ease-out;
@@ -83,8 +88,8 @@
     from { transform: translateY(100%); }
   }
 
-  --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-display: 'Manrope', system-ui, sans-serif;
 }
 
 @layer base {
@@ -130,6 +135,6 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-plate-yellow);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }

@@ -54,7 +54,7 @@ export function ExerciseProgress({ exerciseId, exercises, workouts, now, backLab
       <ScreenHeader title={backLabel} onBack={onBack} />
       <div className="flex flex-col gap-0.5">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="font-display text-4xl leading-none font-extrabold">{exercise.name}</h1>
+          <h1 className="text-[32px] leading-tight font-bold tracking-tight">{exercise.name}</h1>
           <GuideButton exercise={exercise} />
         </div>
         <p className="text-muted">

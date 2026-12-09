@@ -73,7 +73,7 @@ export function LineChart({ points, formatValue, formatTick, summary }: LineChar
         onPointerLeave={(event) => {
           if (event.pointerType === 'mouse') setActive(null)
         }}
-        className="w-full touch-pan-y rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-plate-yellow"
+        className="w-full touch-pan-y rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-accent"
       >
         {ticks.map((v) => (
           <g key={v}>
