@@ -6,6 +6,7 @@ import { t } from '../../lib/i18n.ts'
 import { primaryButton, secondaryButton } from '../training/ui.tsx'
 import { Camera } from './Camera.tsx'
 import { FoodForm } from './FoodForm.tsx'
+import { SlvSearch } from './SlvSearch.tsx'
 
 type ScanScreenProps = {
   uid: string
@@ -24,12 +25,16 @@ type Status =
   | { kind: 'store' }
   /** Unknown, or known but without all nutrients. */
   | { kind: 'incomplete'; code: string; product: Product | null }
+  /** Looking in Livsmedelsverket for values to borrow. */
+  | { kind: 'choosing'; code: string; product: Product | null }
 
 export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanScreenProps) {
   const id = useId()
   const [status, setStatus] = useState<Status>({ kind: 'scanning' })
   const [typed, setTyped] = useState('')
   const [typedWrong, setTypedWrong] = useState(false)
+  /** Livsmedelsverket's values the person picked for an unknown product. */
+  const [borrowed, setBorrowed] = useState<Food | null>(null)
   const lookup = useRef<AbortController | null>(null)
   useBack(onClose)
 
@@ -78,6 +83,7 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
 
   function scanAgain() {
     setTyped('')
+    setBorrowed(null)
     setStatus({ kind: 'scanning' })
   }
 
@@ -178,20 +184,54 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
             {again}
           </>
         )
+      case 'choosing': {
+        const { code, product } = status
+        return (
+          <>
+            <h1 className={title}>{t('Välj från Livsmedelsverket')}</h1>
+            <SlvSearch
+              proteinOnly={proteinOnly}
+              onPick={(food) => {
+                setBorrowed(food)
+                setStatus({ kind: 'incomplete', code, product })
+              }}
+              onCancel={() => setStatus({ kind: 'incomplete', code, product })}
+            />
+          </>
+        )
+      }
       case 'incomplete': {
         const { code, product } = status
         return (
           <>
             <h1 className={title}>{product ? t('Värden saknas') : t('Okänd vara')}</h1>
             <p className="text-muted">
-              {product
-                ? t('Alla näringsvärden finns inte hos Open Food Facts. Fyll i resten från förpackningen.')
-                : t('Fyll i värdena från förpackningen, så känns varan igen nästa gång.')}
+              {borrowed
+                ? t('Värdena kommer från {name}. Ge varan ett eget namn, så känns den igen nästa gång.', {
+                    name: borrowed.name,
+                  })
+                : product
+                  ? t('Alla näringsvärden finns inte hos Open Food Facts. Fyll i resten från förpackningen.')
+                  : t('Fyll i värdena från förpackningen, så känns varan igen nästa gång.')}
             </p>
+            <button
+              type="button"
+              onClick={() => setStatus({ kind: 'choosing', code, product })}
+              className={`${secondaryButton} text-link`}
+            >
+              {borrowed ? t('Välj ett annat från Livsmedelsverket') : t('Välj från Livsmedelsverket')}
+            </button>
             <FoodForm
+              // A new pick starts the form over with its values.
+              key={borrowed?.id ?? 'own'}
               uid={uid}
               food={null}
-              draft={{ name: product?.name, per100: product?.per100, packageGrams: product?.packageGrams, barcode: code }}
+              draft={{
+                name: product?.name ?? borrowed?.name,
+                per100: borrowed?.per100 ?? product?.per100,
+                packageGrams: product?.packageGrams,
+                barcode: code,
+              }}
               proteinOnly={proteinOnly}
               onSaved={onFound}
               onCancel={scanAgain}

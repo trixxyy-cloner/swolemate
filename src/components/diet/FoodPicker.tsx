@@ -11,7 +11,7 @@ import { secondaryButton } from '../training/ui.tsx'
 import { FoodForm } from './FoodForm.tsx'
 
 /** `food` is null for a recipe. */
-type Picked = { item: LogItem; food: Food | null }
+export type Picked = { item: LogItem; food: Food | null }
 
 type FoodPickerProps = {
   uid: string
@@ -36,7 +36,7 @@ function describe({ kind, per }: LogItem, proteinOnly: boolean): string {
 
 type ResultListProps = { title: string; results: Picked[]; proteinOnly: boolean; onPick: (picked: Picked) => void }
 
-function ResultList({ title, results, proteinOnly, onPick }: ResultListProps) {
+export function ResultList({ title, results, proteinOnly, onPick }: ResultListProps) {
   if (results.length === 0) return null
   return (
     <section className="flex flex-col gap-1.5">

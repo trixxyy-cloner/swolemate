@@ -400,6 +400,13 @@ export const EN = {
     'Loose weight and deli items have codes only the shop knows. Search by name under No barcode.',
   'Värden saknas': 'Values missing',
   'Okänd vara': 'Unknown product',
+  'Välj från Livsmedelsverket': 'Choose from Livsmedelsverket',
+  'Välj ett annat från Livsmedelsverket': 'Choose another from Livsmedelsverket',
+  'Välj det som liknar varan mest. Du kan ändra värdena efteråt.':
+    'Choose what is most like the product. You can change the values afterwards.',
+  'Sök, till exempel mellanmjölk': 'Search, for example semi-skimmed milk',
+  'Värdena kommer från {name}. Ge varan ett eget namn, så känns den igen nästa gång.':
+    'The values come from {name}. Give the product its own name, and it is recognised next time.',
   'Alla näringsvärden finns inte hos Open Food Facts. Fyll i resten från förpackningen.':
     'Open Food Facts does not have all the nutrition values. Fill in the rest from the package.',
   'Fyll i värdena från förpackningen, så känns varan igen nästa gång.':
