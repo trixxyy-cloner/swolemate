@@ -3,6 +3,7 @@ import { useBack } from '../../hooks/useBack.ts'
 import { isStoreCode, lookupProduct, readBarcode, type Product } from '../../lib/barcode.ts'
 import { foodFromProduct, type Food } from '../../lib/foods.ts'
 import { t } from '../../lib/i18n.ts'
+import { lookupShared, shareProduct } from '../../lib/sharedProducts.ts'
 import { primaryButton, secondaryButton } from '../training/ui.tsx'
 import { Camera } from './Camera.tsx'
 import { FoodForm } from './FoodForm.tsx'
@@ -54,8 +55,19 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
     lookup.current?.abort()
     const controller = new AbortController()
     lookup.current = controller
+    // Both at once, so a product nobody has shared costs no extra wait.
+    const fromOff = lookupProduct(code, controller.signal)
+    // Handled below; without this a failed lookup would be reported as unhandled while the shared one runs.
+    fromOff.catch(() => {})
+    const shared = await lookupShared(code)
+    if (controller.signal.aborted) return
+    if (shared) {
+      controller.abort()
+      onFound(shared)
+      return
+    }
     try {
-      const product = await lookupProduct(code, controller.signal)
+      const product = await fromOff
       if (controller.signal.aborted) return
       const food = product && foodFromProduct(code, product, Date.now())
       if (food) onFound(food)
@@ -233,7 +245,10 @@ export function ScanScreen({ uid, foods, proteinOnly, onFound, onClose }: ScanSc
                 barcode: code,
               }}
               proteinOnly={proteinOnly}
-              onSaved={onFound}
+              onSaved={(food) => {
+                shareProduct(uid, food)
+                onFound(food)
+              }}
               onCancel={scanAgain}
             />
           </>
