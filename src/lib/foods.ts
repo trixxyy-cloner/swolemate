@@ -116,13 +116,23 @@ export function searchFoods<T extends { name: string }>(list: T[], query: string
 }
 
 /** `grams` is how much the typed values are for: 100, or a portion such as 30 when the package only lists that. */
-export type FoodFormValues = { name: string; grams: string; kcal: string; protein: string; carbs: string; fat: string }
-export type FoodFormResult = { ok: true; name: string; per100: Nutrients } | { ok: false; error: string }
+export type FoodFormValues = {
+  name: string
+  grams: string
+  kcal: string
+  protein: string
+  carbs: string
+  fat: string
+  /** May be left empty. */
+  packageGrams: string
+}
+export type FoodFormResult = { ok: true; name: string; per100: Nutrients; packageGrams: number | null } | { ok: false; error: string }
 
 // Pure fat is 900 kcal per 100 g, so anything above is most likely kJ.
 const KCAL_PER_100 = [0, 900] as const
 const GRAMS_PER_100 = [0, 100] as const
 const PORTION_GRAMS = [1, 1000] as const
+const PACKAGE_GRAMS = [1, 5000] as const
 
 export function readFoodForm(form: FoodFormValues, proteinOnly: boolean): FoodFormResult {
   const name = form.name.trim()
@@ -148,7 +158,12 @@ export function readFoodForm(form: FoodFormValues, proteinOnly: boolean): FoodFo
     return { ok: false, error: t('Protein, kolhydrater och fett ska vara mellan 0 och 100 g.') }
   }
   if (protein + carbs + fat > 101) return { ok: false, error: t('Protein, kolhydrater och fett blir mer än 100 g tillsammans.') }
-  return { ok: true, name, per100: { kcal, protein, carbs, fat } }
+
+  const packageGrams = form.packageGrams.trim() === '' ? null : parseGoalInput(form.packageGrams, PACKAGE_GRAMS)
+  if (packageGrams === null && form.packageGrams.trim() !== '') {
+    return { ok: false, error: t('Förpackningens vikt ska vara mellan 1 och 5000 g. Lämna tomt om du inte vet.') }
+  }
+  return { ok: true, name, per100: { kcal, protein, carbs, fat }, packageGrams }
 }
 
 /** "1 840" */

@@ -92,13 +92,14 @@ describe('parseFoodDatabase', () => {
 })
 
 describe('readFoodForm', () => {
-  const form = { name: 'Kvarg', grams: '100', kcal: '68', protein: '11,5', carbs: '', fat: '0.2' }
+  const form = { name: 'Kvarg', grams: '100', kcal: '68', protein: '11,5', carbs: '', fat: '0.2', packageGrams: '' }
 
   it('reads numbers with comma or dot, and empty macros as 0', () => {
     expect(readFoodForm(form, false)).toEqual({
       ok: true,
       name: 'Kvarg',
       per100: { kcal: 68, protein: 11.5, carbs: 0, fat: 0.2 },
+      packageGrams: null,
     })
   })
 
@@ -123,6 +124,7 @@ describe('readFoodForm', () => {
       ok: true,
       name: 'Kvarg',
       per100: { kcal: 400, protein: 25, carbs: 50, fat: 10 },
+      packageGrams: null,
     })
   })
 
@@ -131,6 +133,14 @@ describe('readFoodForm', () => {
     expect(readFoodForm({ ...form, grams: '30', kcal: '300' }, false).ok).toBe(false)
     // 250 kcal in 250 g is only 100 kcal per 100 g.
     expect(readFoodForm({ ...form, grams: '250', kcal: '250' }, false).ok).toBe(true)
+  })
+
+  it('reads the package size, which may be left out but not be impossible', () => {
+    expect(readFoodForm({ ...form, packageGrams: '500' }, false)).toMatchObject({ ok: true, packageGrams: 500 })
+    expect(readFoodForm({ ...form, packageGrams: ' ' }, false)).toMatchObject({ ok: true, packageGrams: null })
+    expect(readFoodForm({ ...form, packageGrams: '0' }, false).ok).toBe(false)
+    expect(readFoodForm({ ...form, packageGrams: '5001' }, false).ok).toBe(false)
+    expect(readFoodForm({ ...form, packageGrams: 'en burk' }, false).ok).toBe(false)
   })
 
   it('needs a portion size between 1 and 1000 g', () => {

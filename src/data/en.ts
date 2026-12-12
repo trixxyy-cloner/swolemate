@@ -363,6 +363,10 @@ export const EN = {
   'Står värdena per portion? Skriv portionens gram, så räknar appen om till 100 g.':
     'Are the values per portion? Type the portion in grams, and the app works out 100 g.',
   'Skriv hur många gram värdena gäller, mellan 1 och 1000.': 'Type how many grams the values are for, between 1 and 1000.',
+  'Förpackningens vikt': 'Package weight',
+  'Valfritt. Ger snabbval för halva och hela förpackningen.': 'Optional. Gives quick amounts for half and all of the package.',
+  'Förpackningens vikt ska vara mellan 1 och 5000 g. Lämna tomt om du inte vet.':
+    'The package weight should be between 1 and 5000 g. Leave it empty if you do not know.',
   'Ändra livsmedlet': 'Change the food',
   'Spara livsmedlet': 'Save food',
   'Skriv ett namn.': 'Enter a name.',
