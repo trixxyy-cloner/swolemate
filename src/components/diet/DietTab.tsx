@@ -83,9 +83,12 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
     setLogging({ item, food, amount: entry.amount, meal: mealAt(Date.now()), date, entry: null })
   }
 
+  function lastAmountOf(item: LogItem) {
+    return recentItems(diet.days, Infinity).find((e) => e.refId === item.refId)?.amount ?? null
+  }
+
   function logNew(item: LogItem, food: Food | null, meal: Meal) {
-    const last = recentItems(diet.days, Infinity).find((e) => e.refId === item.refId)
-    setLogging({ item, food, amount: last?.amount ?? DEFAULT_AMOUNT[item.kind], meal, date, entry: null })
+    setLogging({ item, food, amount: lastAmountOf(item) ?? DEFAULT_AMOUNT[item.kind], meal, date, entry: null })
   }
 
   function log({ item, food, entry, date: logDate }: Logging, amount: number, meal: Meal) {
@@ -206,6 +209,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
         <LogSheet
           item={logging.item}
           initialAmount={logging.amount}
+          lastAmount={changing ? null : lastAmountOf(logging.item)}
           initialMeal={logging.meal}
           proteinOnly={proteinOnly}
           food={logging.food}

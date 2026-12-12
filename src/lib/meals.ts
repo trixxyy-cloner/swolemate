@@ -109,6 +109,25 @@ export function recentItems(days: MealDay[], limit: number): MealEntry[] {
     .slice(0, limit)
 }
 
+export type QuickAmount = { label: string; grams: number }
+
+/** One-tap amounts for a food. An amount that comes up twice is only offered once, as the first of them. */
+export function quickAmounts(packageGrams: number | null, lastGrams: number | null): QuickAmount[] {
+  if (packageGrams === null && lastGrams === null) return []
+  const amounts: QuickAmount[] = []
+  const add = (grams: number, label: string) => {
+    if (grams >= AMOUNT_LIMITS.food[0] && !amounts.some((a) => a.grams === grams)) amounts.push({ label, grams })
+  }
+  if (packageGrams !== null) {
+    const half = Math.round(packageGrams / 2)
+    add(half, t('Halva, {grams} g', { grams: decimal(half) }))
+    add(packageGrams, t('Hela, {grams} g', { grams: decimal(packageGrams) }))
+  }
+  if (lastGrams !== null) add(lastGrams, t('Som sist, {grams} g', { grams: decimal(lastGrams) }))
+  add(100, '100 g')
+  return amounts
+}
+
 export function isTrainingDay(date: string, day: MealDay | undefined, workouts: { startedAt: number }[]): boolean {
   return day?.trainingDay ?? workouts.some((w) => dateKey(w.startedAt) === date)
 }

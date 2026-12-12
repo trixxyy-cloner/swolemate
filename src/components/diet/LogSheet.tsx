@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { formatWhole, type Food } from '../../lib/foods.ts'
 import { t } from '../../lib/i18n.ts'
-import { AMOUNT_LIMITS, AMOUNT_STEP, MEALS, itemNutrients, type LogItem, type Meal } from '../../lib/meals.ts'
+import { AMOUNT_LIMITS, AMOUNT_STEP, MEALS, itemNutrients, quickAmounts, type LogItem, type Meal } from '../../lib/meals.ts'
 import { formatGoal, parseGoalInput } from '../../lib/profile.ts'
 import { clamp } from '../../lib/templates.ts'
 import { StarIcon } from '../icons.tsx'
@@ -10,6 +10,8 @@ import { Sheet, primaryButton, secondaryButton } from '../training/ui.tsx'
 type LogSheetProps = {
   item: LogItem
   initialAmount: number
+  /** How much was logged last time; null when never, or when a logged entry is being changed. */
+  lastAmount: number | null
   initialMeal: Meal
   proteinOnly: boolean
   /** The food itself, when at hand: its package size and where its data comes from. */
@@ -25,13 +27,14 @@ type LogSheetProps = {
 }
 
 /** How much, and for which meal. */
-export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, favourite, onSave, onDelete, onEditFood, onClose }: LogSheetProps) {
+export function LogSheet({ item, initialAmount, lastAmount, initialMeal, proteinOnly, food, favourite, onSave, onDelete, onEditFood, onClose }: LogSheetProps) {
   const id = useId()
   const [text, setText] = useState(formatGoal(initialAmount))
   const [meal, setMeal] = useState(initialMeal)
   const limits = AMOUNT_LIMITS[item.kind]
   const amount = parseGoalInput(text, limits)
   const nutrients = itemNutrients(item, amount ?? 0)
+  const quick = item.kind === 'food' ? quickAmounts(food?.packageGrams ?? null, lastAmount) : []
 
   function step(direction: 1 | -1) {
     setText(formatGoal(clamp((amount ?? initialAmount) + direction * AMOUNT_STEP[item.kind], limits)))
@@ -93,13 +96,16 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
           </p>
         </div>
 
-        {food?.packageGrams && (
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { label: '100 g', grams: 100 },
-              { label: t('Hela, {grams} g', { grams: formatGoal(food.packageGrams) }), grams: food.packageGrams },
-            ].map(({ label, grams }) => (
-              <button key={label} type="button" onClick={() => setText(formatGoal(grams))} className="h-11 rounded-xl bg-line font-semibold">
+        {quick.length > 0 && (
+          <div role="group" aria-label={t('Snabbval')} className="grid grid-cols-2 gap-2">
+            {quick.map(({ label, grams }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setText(formatGoal(grams))}
+                aria-pressed={amount === grams}
+                className={`h-11 rounded-xl font-semibold ${amount === grams ? 'bg-ink text-bg' : 'bg-line'}`}
+              >
                 {label}
               </button>
             ))}

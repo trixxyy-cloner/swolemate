@@ -337,7 +337,10 @@ export const EN = {
   Måltid: 'Meal',
   Favorit: 'Favourite',
   'Favorit: {name}': 'Favourite: {name}',
+  Snabbval: 'Quick amounts',
+  'Halva, {grams} g': 'Half, {grams} g',
   'Hela, {grams} g': 'All, {grams} g',
+  'Som sist, {grams} g': 'Last time, {grams} g',
   'Lägg till': 'Add',
   'Per 100 g: {kcal} kcal, {protein} g protein. Sparas i Mina livsmedel. Data från':
     'Per 100 g: {kcal} kcal, {protein} g protein. Saved in My foods. Data from',
