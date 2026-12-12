@@ -92,7 +92,7 @@ describe('parseFoodDatabase', () => {
 })
 
 describe('readFoodForm', () => {
-  const form = { name: 'Kvarg', kcal: '68', protein: '11,5', carbs: '', fat: '0.2' }
+  const form = { name: 'Kvarg', grams: '100', kcal: '68', protein: '11,5', carbs: '', fat: '0.2' }
 
   it('reads numbers with comma or dot, and empty macros as 0', () => {
     expect(readFoodForm(form, false)).toEqual({
@@ -115,5 +115,27 @@ describe('readFoodForm', () => {
   it('refuses impossible values, such as kJ typed as kcal or more than 100 g of macros', () => {
     expect(readFoodForm({ ...form, kcal: '1500' }, false).ok).toBe(false)
     expect(readFoodForm({ ...form, protein: '60', carbs: '60' }, false).ok).toBe(false)
+  })
+
+  it('turns values for a portion into values per 100 g', () => {
+    const portion = { ...form, grams: '30', kcal: '120', protein: '7,5', carbs: '15', fat: '3' }
+    expect(readFoodForm(portion, false)).toEqual({
+      ok: true,
+      name: 'Kvarg',
+      per100: { kcal: 400, protein: 25, carbs: 50, fat: 10 },
+    })
+  })
+
+  it('checks the limits after turning a portion into 100 g', () => {
+    // 300 kcal in 30 g is 1000 kcal per 100 g: more than pure fat, so most likely kJ.
+    expect(readFoodForm({ ...form, grams: '30', kcal: '300' }, false).ok).toBe(false)
+    // 250 kcal in 250 g is only 100 kcal per 100 g.
+    expect(readFoodForm({ ...form, grams: '250', kcal: '250' }, false).ok).toBe(true)
+  })
+
+  it('needs a portion size between 1 and 1000 g', () => {
+    expect(readFoodForm({ ...form, grams: '' }, false).ok).toBe(false)
+    expect(readFoodForm({ ...form, grams: '0' }, false).ok).toBe(false)
+    expect(readFoodForm({ ...form, grams: '1001' }, false).ok).toBe(false)
   })
 })

@@ -38,6 +38,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
     const known = food?.per100 ?? draft?.per100
     return {
       name: food?.name ?? draft?.name?.trim() ?? '',
+      grams: '100',
       kcal: formatGoal(known?.kcal ?? null),
       protein: formatGoal(known?.protein ?? null),
       carbs: formatGoal(known?.carbs ?? null),
@@ -85,7 +86,25 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
         className="h-12 rounded-2xl bg-surface px-4 text-base outline-none focus:ring-2 focus:ring-accent"
       />
 
-      <h2 className="text-sm font-semibold text-muted">{t('Innehåll per 100 g')}</h2>
+      <div className="flex items-center gap-2">
+        <label htmlFor={`${id}-grams`} className="text-sm font-semibold text-muted">
+          {t('Innehåll per')}
+        </label>
+        <input
+          id={`${id}-grams`}
+          inputMode="decimal"
+          autoComplete="off"
+          value={values.grams}
+          onChange={(event) => change('grams', event.target.value)}
+          onFocus={(event) => event.currentTarget.select()}
+          aria-describedby={`${id}-grams-hint`}
+          className="w-16 rounded-lg bg-surface px-2 py-1.5 text-right font-semibold outline-none focus:ring-2 focus:ring-accent"
+        />
+        <span className="text-sm font-semibold text-muted">g</span>
+      </div>
+      <p id={`${id}-grams-hint`} className="-mt-1 text-sm text-muted">
+        {t('Står värdena per portion? Skriv portionens gram, så räknar appen om till 100 g.')}
+      </p>
       <div className="rounded-2xl bg-surface">
         {FIELDS.map(({ key, label, unit }) => (
           <div key={key} className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 last:border-b-0">

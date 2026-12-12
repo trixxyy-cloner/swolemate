@@ -115,19 +115,29 @@ export function searchFoods<T extends { name: string }>(list: T[], query: string
     .map(({ item }) => item)
 }
 
-export type FoodFormValues = { name: string; kcal: string; protein: string; carbs: string; fat: string }
+/** `grams` is how much the typed values are for: 100, or a portion such as 30 when the package only lists that. */
+export type FoodFormValues = { name: string; grams: string; kcal: string; protein: string; carbs: string; fat: string }
 export type FoodFormResult = { ok: true; name: string; per100: Nutrients } | { ok: false; error: string }
 
 // Pure fat is 900 kcal per 100 g, so anything above is most likely kJ.
 const KCAL_PER_100 = [0, 900] as const
 const GRAMS_PER_100 = [0, 100] as const
+const PORTION_GRAMS = [1, 1000] as const
 
 export function readFoodForm(form: FoodFormValues, proteinOnly: boolean): FoodFormResult {
   const name = form.name.trim()
   if (name === '') return { ok: false, error: t('Skriv ett namn.') }
 
-  const read = (text: string, limits: readonly [number, number], required: boolean) =>
-    !required && text.trim() === '' ? 0 : parseGoalInput(text, limits)
+  const grams = parseGoalInput(form.grams, PORTION_GRAMS)
+  if (grams === null) return { ok: false, error: t('Skriv hur många gram värdena gäller, mellan 1 och 1000.') }
+  const factor = 100 / grams
+
+  // The limits are per 100 g, so a portion's value may go as high as its share of them.
+  const read = (text: string, limits: readonly [number, number], required: boolean) => {
+    if (!required && text.trim() === '') return 0
+    const value = parseGoalInput(text, [limits[0], limits[1] / factor])
+    return value === null ? null : Math.round(value * factor * 10) / 10
+  }
   const kcal = read(form.kcal, KCAL_PER_100, !proteinOnly)
   const protein = read(form.protein, GRAMS_PER_100, true)
   const carbs = read(form.carbs, GRAMS_PER_100, false)
