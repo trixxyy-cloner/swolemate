@@ -356,7 +356,11 @@ export const EN = {
   'Inget livsmedel heter så.': 'No food has that name.',
   'Favoriter och egna livsmedel hamnar här.': 'Favourites and custom foods show up here.',
   'Skapa eget livsmedel': 'Create custom food',
-  'Innehåll per 100 g': 'Contents per 100 g',
+  'Innehåll per': 'Contents per',
+  'Står värdena per portion? Skriv portionens gram, så räknar appen om till 100 g.':
+    'Are the values per portion? Type the portion in grams, and the app works out 100 g.',
+  'Skriv hur många gram värdena gäller, mellan 1 och 1000.': 'Type how many grams the values are for, between 1 and 1000.',
+  'Ändra livsmedlet': 'Change the food',
   'Spara livsmedlet': 'Save food',
   'Skriv ett namn.': 'Enter a name.',
   'Kalorier ska vara mellan 0 och 900 kcal per 100 g. Ta inte kJ-värdet.':

@@ -19,11 +19,13 @@ type LogSheetProps = {
   onSave: (amount: number, meal: Meal) => void
   /** Given when an entry already logged is being changed. */
   onDelete?: () => void
+  /** Given for the person's own foods, whose values can be corrected. */
+  onEditFood?: () => void
   onClose: () => void
 }
 
 /** How much, and for which meal. */
-export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, favourite, onSave, onDelete, onClose }: LogSheetProps) {
+export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, favourite, onSave, onDelete, onEditFood, onClose }: LogSheetProps) {
   const id = useId()
   const [text, setText] = useState(formatGoal(initialAmount))
   const [meal, setMeal] = useState(initialMeal)
@@ -122,6 +124,12 @@ export function LogSheet({ item, initialAmount, initialMeal, proteinOnly, food, 
           <button type="button" onClick={favourite.toggle} aria-pressed={favourite.on} className={`${secondaryButton} gap-2`}>
             <StarIcon filled={favourite.on} className={`size-5 ${favourite.on ? 'text-plate-yellow' : ''}`} />
             {t('Favorit')}
+          </button>
+        )}
+
+        {onEditFood && (
+          <button type="button" onClick={onEditFood} className={`${secondaryButton} text-link`}>
+            {t('Ändra livsmedlet')}
           </button>
         )}
 

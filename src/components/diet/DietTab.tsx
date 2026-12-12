@@ -26,6 +26,7 @@ import { newId } from '../../lib/store.ts'
 import { parseWorkout } from '../../lib/workout.ts'
 import { Loader } from '../Loader.tsx'
 import { DietHome } from './DietHome.tsx'
+import { FoodForm } from './FoodForm.tsx'
 import { FoodPicker } from './FoodPicker.tsx'
 import { LogSheet } from './LogSheet.tsx'
 import { MyFoods } from './MyFoods.tsx'
@@ -57,9 +58,12 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
   const [pickingFor, setPickingFor] = useState<Meal | null>(null)
   const [scanningFor, setScanningFor] = useState<Meal | null>(null)
   const [logging, setLogging] = useState<Logging | null>(null)
+  /** An own food being corrected from the amount sheet, which waits behind it. */
+  const [editingFood, setEditingFood] = useState<Food | null>(null)
 
   const home = () => setView({ kind: 'home' })
   useBack(home, view.kind !== 'home')
+  useBack(() => setEditingFood(null), editingFood !== null)
   useScreenScroll(view.kind)
 
   const { proteinOnly } = profile
@@ -124,6 +128,9 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
   }
 
   const changing = logging?.entry
+  // Only a food stored as one's own can be changed; the database and unsaved scans cannot.
+  const ownFood = logging?.food ? findFood(logging.food.id) : null
+  const editable = ownFood && ownFood.source !== 'slv' ? ownFood : null
 
   return (
     <>
@@ -176,7 +183,26 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
         />
       )}
 
-      {logging && (
+      {logging && editingFood && (
+        <div className="animate-screen fixed inset-0 z-30 overflow-y-auto bg-bg">
+          <div className="mx-auto flex max-w-md flex-col gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-10">
+            <h1 className="font-display text-3xl font-extrabold">{t('Ändra livsmedlet')}</h1>
+            <FoodForm
+              uid={uid}
+              food={editingFood}
+              proteinOnly={proteinOnly}
+              onSaved={(saved) => {
+                // What is being logged, or the entry being changed, gets the corrected values too.
+                setLogging({ ...logging, item: foodItem(saved), food: saved })
+                setEditingFood(null)
+              }}
+              onCancel={() => setEditingFood(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {logging && !editingFood && (
         <LogSheet
           item={logging.item}
           initialAmount={logging.amount}
@@ -193,6 +219,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
                 }
               : undefined
           }
+          onEditFood={editable ? () => setEditingFood(editable) : undefined}
           onClose={() => setLogging(null)}
         />
       )}
