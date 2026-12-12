@@ -1,4 +1,5 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { FirebaseError } from 'firebase/app'
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from './firebase.ts'
 import { parseFood, type Food } from './foods.ts'
 import { fireAndForget } from './store.ts'
@@ -31,4 +32,17 @@ export async function lookupShared(code: string): Promise<Food | null> {
 export function shareProduct(uid: string, food: Food) {
   if (food.barcode === null) return
   fireAndForget(setDoc(doc(db, 'products', food.barcode), sharedData(uid, food, Date.now())), 'shared product')
+}
+
+/**
+ * Passes a correction of one's own food on to the shared product. Only changes a product this person shared:
+ * the rules refuse someone else's, and one that was never shared is not created.
+ */
+export function updateSharedProduct(uid: string, food: Food) {
+  if (food.barcode === null) return
+  const update = updateDoc(doc(db, 'products', food.barcode), sharedData(uid, food, Date.now())).catch((error: unknown) => {
+    const expected = error instanceof FirebaseError && (error.code === 'permission-denied' || error.code === 'not-found')
+    if (!expected) throw error
+  })
+  fireAndForget(update, 'shared product')
 }
