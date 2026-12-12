@@ -7,6 +7,7 @@ import {
   mealAt,
   parseMealDay,
   progressPercent,
+  quickAmounts,
   recentItems,
   type MealDay,
   type MealEntry,
@@ -38,6 +39,27 @@ describe('formatAmount', () => {
     expect(formatAmount('food', 250)).toBe('250 g')
     expect(formatAmount('recipe', 1)).toBe('1 portion')
     expect(formatAmount('recipe', 1.5)).toBe('1,5 portioner')
+  })
+})
+
+describe('quickAmounts', () => {
+  const labels = (pack: number | null, last: number | null) => quickAmounts(pack, last).map((a) => a.label)
+
+  it('offers half, all, last time and 100 g', () => {
+    expect(labels(250, 180)).toEqual(['Halva, 125 g', 'Hela, 250 g', 'Som sist, 180 g', '100 g'])
+  })
+
+  it('offers the same amount only once', () => {
+    expect(labels(200, 200)).toEqual(['Halva, 100 g', 'Hela, 200 g'])
+    expect(labels(null, 100)).toEqual(['Som sist, 100 g'])
+  })
+
+  it('rounds half a package to whole grams', () => {
+    expect(quickAmounts(125, null)[0]).toEqual({ label: 'Halva, 63 g', grams: 63 })
+  })
+
+  it('offers nothing when neither package nor last time is known', () => {
+    expect(labels(null, null)).toEqual([])
   })
 })
 
