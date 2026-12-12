@@ -44,6 +44,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
       protein: formatGoal(known?.protein ?? null),
       carbs: formatGoal(known?.carbs ?? null),
       fat: formatGoal(known?.fat ?? null),
+      packageGrams: formatGoal(food?.packageGrams ?? draft?.packageGrams ?? null),
     }
   })
   const [error, setError] = useState<string | null>(null)
@@ -68,7 +69,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
       favourite: food?.favourite ?? false,
       createdAt: food?.createdAt ?? Date.now(),
       barcode: food?.barcode ?? draft?.barcode ?? null,
-      packageGrams: food?.packageGrams ?? draft?.packageGrams ?? null,
+      packageGrams: result.packageGrams,
     }
     saveFood(uid, saved)
     if (food) updateSharedProduct(uid, saved)
@@ -125,6 +126,25 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
           </div>
         ))}
       </div>
+
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-4">
+        <label htmlFor={`${id}-package`}>{t('Förpackningens vikt')}</label>
+        <span className="flex items-center gap-1.5">
+          <input
+            id={`${id}-package`}
+            inputMode="decimal"
+            autoComplete="off"
+            value={values.packageGrams}
+            onChange={(event) => change('packageGrams', event.target.value)}
+            aria-describedby={`${id}-package-hint`}
+            className="w-20 rounded-lg bg-bg px-2 py-1.5 text-right font-semibold outline-none focus:ring-2 focus:ring-accent"
+          />
+          <span className="w-9 text-muted">g</span>
+        </span>
+      </div>
+      <p id={`${id}-package-hint`} className="-mt-1 text-sm text-muted">
+        {t('Valfritt. Ger snabbval för halva och hela förpackningen.')}
+      </p>
 
       {error && (
         <p role="alert" className="font-semibold text-plate-red">
