@@ -4,6 +4,7 @@ import { saveFood } from '../../lib/dietStore.ts'
 import { readFoodForm, type Food, type FoodFormValues } from '../../lib/foods.ts'
 import { t } from '../../lib/i18n.ts'
 import { formatGoal } from '../../lib/profile.ts'
+import { updateSharedProduct } from '../../lib/sharedProducts.ts'
 import { newId } from '../../lib/store.ts'
 import { primaryButton, secondaryButton } from '../training/ui.tsx'
 
@@ -70,6 +71,7 @@ export function FoodForm({ uid, food, draft, proteinOnly, onSaved, onCancel }: F
       packageGrams: food?.packageGrams ?? draft?.packageGrams ?? null,
     }
     saveFood(uid, saved)
+    if (food) updateSharedProduct(uid, saved)
     onSaved(saved)
   }
 

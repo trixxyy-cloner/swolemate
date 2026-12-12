@@ -1,9 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
+import { FirebaseError } from 'firebase/app'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Food } from './foods.ts'
 
-// The lookup talks to Firestore; these tests only cover turning data into a food and back.
+const updateDoc = vi.hoisted(() => vi.fn())
 vi.mock('./firebase.ts', () => ({ db: {} }))
-const { foodFromShared, sharedData } = await import('./sharedProducts.ts')
+vi.mock('firebase/firestore', () => ({
+  doc: (_db: unknown, ...path: string[]) => path.join('/'),
+  getDoc: vi.fn(),
+  setDoc: vi.fn(),
+  updateDoc,
+}))
+const { foodFromShared, sharedData, updateSharedProduct } = await import('./sharedProducts.ts')
 
 const per100 = { kcal: 47, protein: 3.6, carbs: 4.7, fat: 1.5 }
 
@@ -42,5 +49,49 @@ describe('sharedData', () => {
       packageGrams: null,
     }
     expect(sharedData('u1', food, 9)).toEqual({ name: 'Arla mellanmjölk', per100, packageGrams: null, by: 'u1', updatedAt: 9 })
+  })
+})
+
+describe('updateSharedProduct', () => {
+  const food: Food = {
+    id: 'abc',
+    name: 'Arla mellanmjölk',
+    per100,
+    source: 'custom',
+    favourite: true,
+    createdAt: 1,
+    barcode: '7310865004703',
+    packageGrams: 1000,
+  }
+
+  afterEach(() => {
+    updateDoc.mockReset()
+    vi.restoreAllMocks()
+  })
+
+  it('updates the product with the same barcode', () => {
+    updateDoc.mockResolvedValue(undefined)
+    updateSharedProduct('u1', food)
+    expect(updateDoc).toHaveBeenCalledWith(
+      'products/7310865004703',
+      expect.objectContaining({ name: 'Arla mellanmjölk', per100, packageGrams: 1000, by: 'u1' }),
+    )
+  })
+
+  it('does nothing for a food without a barcode', () => {
+    updateSharedProduct('u1', { ...food, barcode: null })
+    expect(updateDoc).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['permission-denied', 0],
+    ['not-found', 0],
+    ['internal', 1],
+  ])('reports %s %i times', async (code, times) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    updateDoc.mockRejectedValue(new FirebaseError(code, code))
+    updateSharedProduct('u1', food)
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(log).toHaveBeenCalledTimes(times)
   })
 })
