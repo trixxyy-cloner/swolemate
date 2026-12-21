@@ -24,6 +24,9 @@ export function ScreenHeader({ title, onBack, children }: { title: string; onBac
   )
 }
 
+/** The − and + under a big number. */
+export const stepperButton = 'flex h-12 grow items-center justify-center rounded-full bg-raised text-2xl font-semibold'
+
 type StepperProps = {
   label: string
   value: string
@@ -35,18 +38,17 @@ type StepperProps = {
 
 /** The big −/+ control from the workout screen. */
 export function Stepper({ label, value, onDown, onUp, downLabel, upLabel }: StepperProps) {
-  const button = 'flex size-12 items-center justify-center rounded-full bg-raised text-2xl font-semibold'
   return (
     <div className="flex flex-col items-center gap-1 rounded-3xl bg-surface p-2.5">
       <p className="text-sm text-muted">{label}</p>
-      <div className="flex w-full items-center justify-between">
-        <button type="button" onClick={onDown} aria-label={downLabel} className={button}>
+      <span aria-live="polite" className="flex h-12 items-center text-[32px] font-bold tracking-tight">
+        {value}
+      </span>
+      <div className="flex w-full gap-2">
+        <button type="button" onClick={onDown} aria-label={downLabel} className={stepperButton}>
           −
         </button>
-        <span aria-live="polite" className="text-[32px] leading-tight font-bold tracking-tight">
-          {value}
-        </span>
-        <button type="button" onClick={onUp} aria-label={upLabel} className={button}>
+        <button type="button" onClick={onUp} aria-label={upLabel} className={stepperButton}>
           +
         </button>
       </div>

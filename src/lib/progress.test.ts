@@ -117,6 +117,10 @@ describe('progressionSuggestion', () => {
     expect(progressionSuggestion([hit('a', 10, 80), hit('b', 20, 80)], 'bench', 'now')).toBe(82.5)
   })
 
+  test('follows the step chosen for the exercise', () => {
+    expect(progressionSuggestion([hit('a', 10, 13), hit('b', 20, 13)], 'bench', 'now', 1)).toBe(14)
+  })
+
   test('a missed rep in either session, no suggestion', () => {
     const missed = workout('b', 20, [ex('bench', [set(80, 8), set(80, 8), set(80, 7)])])
     expect(progressionSuggestion([hit('a', 10, 80), missed], 'bench', 'now')).toBeNull()

@@ -4,7 +4,9 @@ import { useRestTimer } from '../../hooks/useRestTimer.ts'
 import { useWakeLock } from '../../hooks/useWakeLock.ts'
 import { findExercise, type Exercise } from '../../lib/exercises.ts'
 import { t } from '../../lib/i18n.ts'
+import { saveProfile, type Profile } from '../../lib/profile.ts'
 import { deleteWorkout, saveWorkout } from '../../lib/trainingStore.ts'
+import { DEFAULT_WEIGHT_STEP } from '../../lib/weightStep.ts'
 import {
   addExercise,
   formatClock,
@@ -33,6 +35,7 @@ import { ExercisePicker } from './ExercisePicker.tsx'
 import { GuideButton } from './GuideButton.tsx'
 import { PlateBar } from './PlateBar.tsx'
 import { RestScreen } from './RestScreen.tsx'
+import { StepPicker, WeightStepper } from './WeightStepper.tsx'
 import { Sheet, Stepper, linkButton, primaryButton, secondaryButton } from './ui.tsx'
 
 type ActiveWorkoutProps = {
@@ -42,10 +45,10 @@ type ActiveWorkoutProps = {
   /** Finished workouts, for "Förra gången". */
   history: Workout[]
   restTimer: boolean
+  weightSteps: Profile['weightSteps']
   onDone: () => void
 }
 
-const WEIGHT_STEP = 2.5
 const RPE_CHOICES = [6, 7, 8, 9, 10]
 
 const hasSetsLeft = (e: WorkoutExercise) => workingSets(e).length < e.plannedSets
@@ -60,7 +63,7 @@ function nextWithSetsLeft(workout: Workout, index: number): number | null {
   return null
 }
 
-export function ActiveWorkout({ uid, workout: initial, exercises, history, restTimer, onDone }: ActiveWorkoutProps) {
+export function ActiveWorkout({ uid, workout: initial, exercises, history, restTimer, weightSteps, onDone }: ActiveWorkoutProps) {
   // The screen owns the running workout. Every change builds on the newest version kept here, not on
   // the Firestore snapshot, which can lag behind fast taps on a slow phone and would drop a set.
   const [session, setSession] = useState(() => openSession(initial))
@@ -234,7 +237,9 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
 
   const exercise = findExercise(exercises, current.exerciseId)
   const last = lastTime(history, current.exerciseId, workout.id)
-  const suggested = exercise.kind === 'weight' ? progressionSuggestion(history, current.exerciseId, workout.id) : null
+  const { exerciseId } = current
+  const weightStep = weightSteps[exerciseId] ?? DEFAULT_WEIGHT_STEP
+  const suggested = exercise.kind === 'weight' ? progressionSuggestion(history, exerciseId, workout.id, weightStep) : null
   const values = draft ?? startingValues(current, last, exercise.kind, suggested)
   const working = workingSets(current)
   const done = !hasSetsLeft(current)
@@ -306,7 +311,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
         {suggested !== null && workingSets(current).length === 0 && (
           <p className="flex items-center gap-1.5 font-semibold">
             <TrophyIcon className="size-4.5 shrink-0 text-link" />
-            {t('Alla reps två pass i rad. Dags för +2,5 kg.')}
+            {t('Alla reps två pass i rad. Dags för +{kg} kg.', { kg: formatKg(weightStep) })}
           </p>
         )}
       </div>
@@ -315,13 +320,11 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
 
       <div className={`grid gap-2.5 ${timed ? 'grid-cols-1' : 'grid-cols-2'}`}>
         {!timed && (
-          <Stepper
-            label={exercise.kind === 'bodyweight' ? t('Extra vikt') : t('Vikt')}
-            value={formatKg(values.weight)}
-            onDown={() => change({ weight: Math.max(0, values.weight - WEIGHT_STEP) })}
-            onUp={() => change({ weight: values.weight + WEIGHT_STEP })}
-            downLabel={t('Minska vikt 2,5 kg')}
-            upLabel={t('Öka vikt 2,5 kg')}
+          <WeightStepper
+            label={exercise.kind === 'bodyweight' ? t('Extra vikt, kg') : t('Vikt, kg')}
+            value={values.weight}
+            step={weightStep}
+            onChange={(weight) => change({ weight })}
           />
         )}
         <Stepper
@@ -333,6 +336,7 @@ export function ActiveWorkout({ uid, workout: initial, exercises, history, restT
           upLabel={timed ? t('Öka sekunder') : t('Öka reps')}
         />
       </div>
+      {!timed && <StepPicker value={weightStep} onChange={(step) => saveProfile(uid, { weightSteps: { [exerciseId]: step } })} />}
 
       <ol className="flex flex-col overflow-hidden rounded-2xl bg-surface">
         {current.sets.map((s, i) => {

@@ -155,6 +155,7 @@ export function TrainingTab({ uid, profile, startInWorkout, startWith, onImmersi
           exercises={training.exercises}
           history={training.workouts}
           restTimer={profile.restTimer}
+          weightSteps={profile.weightSteps}
           onDone={home}
         />
       )

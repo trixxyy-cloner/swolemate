@@ -2,6 +2,7 @@ import { doc, setDoc, type DocumentReference } from 'firebase/firestore'
 import { db } from './firebase.ts'
 import { decimal, isLanguage, type Language } from './i18n.ts'
 import { isThemeChoice, type ThemeChoice } from './theme.ts'
+import { parseWeightSteps, type WeightStep } from './weightStep.ts'
 
 export type Targets = { trainingKcal: number; restKcal: number; protein: number; carbs: number; fat: number }
 
@@ -13,6 +14,8 @@ export type Profile = {
   proteinOnly: boolean
   /** Whether the rest timer starts after each set. */
   restTimer: boolean
+  /** How much − and + change the weight, by exercise id; only where it was chosen. */
+  weightSteps: Record<string, WeightStep>
   targets: Targets
 }
 
@@ -22,6 +25,7 @@ export const DEFAULT_PROFILE: Profile = {
   goalWeightKg: null,
   proteinOnly: false,
   restTimer: true,
+  weightSteps: {},
   targets: { trainingKcal: 2500, restKcal: 2200, protein: 150, carbs: 250, fat: 70 },
 }
 
@@ -66,6 +70,7 @@ export function parseProfile(data: unknown): Profile {
     goalWeightKg: inRange(raw.goalWeightKg, LIMITS.weight) ? raw.goalWeightKg : null,
     proteinOnly: raw.proteinOnly === true,
     restTimer: raw.restTimer !== false,
+    weightSteps: parseWeightSteps(raw.weightSteps),
     targets,
   }
 }
@@ -97,7 +102,7 @@ export function profileDoc(uid: string): DocumentReference {
 }
 
 /**
- * Merges, so saving one goal never overwrites the others (nested targets included). Offline the write
+ * Merges, so saving one goal never overwrites the others (nested targets and weight steps included). Offline the write
  * waits for signal; Firestore already shows it locally, so it is never awaited.
  */
 export function saveProfile(uid: string, patch: Partial<Profile> | { targets: Partial<Targets> }): void {

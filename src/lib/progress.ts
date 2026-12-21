@@ -1,6 +1,5 @@
+import { DEFAULT_WEIGHT_STEP, roundKg } from './weightStep.ts'
 import { workingSets, type LoggedSet, type Workout, type WorkoutExercise } from './workout.ts'
-
-export const PROGRESSION_STEP_KG = 2.5
 
 /** Epley's estimate of the most you could lift once. */
 export function estimatedOneRepMax(weight: number, reps: number): number {
@@ -87,8 +86,13 @@ function cleanWeight(exercise: WorkoutExercise): number | null {
   return allHit && weight > 0 ? weight : null
 }
 
-/** All planned reps two sessions in a row at the same weight: time for 2.5 kg more. */
-export function progressionSuggestion(workouts: Workout[], exerciseId: string, excludeId: string): number | null {
+/** All planned reps two sessions in a row at the same weight: time for one step more. */
+export function progressionSuggestion(
+  workouts: Workout[],
+  exerciseId: string,
+  excludeId: string,
+  step: number = DEFAULT_WEIGHT_STEP,
+): number | null {
   const lastTwo = finished(workouts)
     .filter((w) => w.id !== excludeId && setsOf(w, exerciseId).length > 0)
     .sort((a, b) => b.startedAt - a.startedAt)
@@ -99,7 +103,7 @@ export function progressionSuggestion(workouts: Workout[], exerciseId: string, e
     return exercise ? cleanWeight(exercise) : null
   })
   const [latest, before] = weights
-  return latest != null && latest === before ? latest + PROGRESSION_STEP_KG : null
+  return latest != null && latest === before ? roundKg(latest + step) : null
 }
 
 /** Exercises with logged working sets, most recently done first. */
