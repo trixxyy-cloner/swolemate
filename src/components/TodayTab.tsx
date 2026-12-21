@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useDiet } from '../hooks/useDiet.ts'
 import { useNow } from '../hooks/useNow.ts'
 import { useTraining } from '../hooks/useTraining.ts'
+import { cardioOn, cardioTotals, formatCardio } from '../lib/cardio.ts'
 import { addDays, dateKey, keyToTime, relativeDay, todayLabel } from '../lib/dates.ts'
 import { formatWhole, sum } from '../lib/foods.ts'
 import { locale, t } from '../lib/i18n.ts'
@@ -73,13 +74,15 @@ export function TodayTab({ uid, profile, onStart, onContinue, onOpenTraining, on
   const left = Math.round(target) - Math.round(value)
   const proteinLeft = Math.max(0, Math.round(targets.protein) - Math.round(eaten.protein))
 
+  const cardioToday = cardioOn(training.cardio, today)
+
   const monday = mondayOf(today)
   const week = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i)
     return {
       date,
       letter: new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }).format(keyToTime(date)),
-      trained: training.workouts.some((w) => dateKey(w.startedAt) === date),
+      trained: training.workouts.some((w) => dateKey(w.startedAt) === date) || cardioOn(training.cardio, date).length > 0,
     }
   })
   const trainedDays = week.filter((d) => d.trained).length
@@ -111,6 +114,9 @@ export function TodayTab({ uid, profile, onStart, onContinue, onOpenTraining, on
               <p className="text-[22px] font-bold">{t('Kom igång')}</p>
               <p className="text-sm text-muted">{t('Välj ett färdigt program för gymmet eller hemma, eller gör ett eget schema.')}</p>
             </>
+          )}
+          {cardioToday.length > 0 && (
+            <p className="text-sm text-link">{t('Motion idag: {what}', { what: formatCardio(cardioTotals(cardioToday)) })}</p>
           )}
         </div>
         {active ? (

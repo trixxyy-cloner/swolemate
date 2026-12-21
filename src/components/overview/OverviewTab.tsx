@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useCollection } from '../../hooks/useCollection.ts'
 import { useNow } from '../../hooks/useNow.ts'
 import { parseBodyDay, trend, trendAt, weightChange } from '../../lib/body.ts'
+import { parseCardio } from '../../lib/cardio.ts'
 import { addDays, dateKey, keyToTime, shortDate } from '../../lib/dates.ts'
 import { formatWhole } from '../../lib/foods.ts'
 import { decimal, t } from '../../lib/i18n.ts'
@@ -41,6 +42,7 @@ export function OverviewTab({ uid, profile, onBack }: { uid: string; profile: Pr
   const body = useCollection(uid, 'bodyMetrics', parseBodyDay)
   const meals = useCollection(uid, 'meals', parseMealDay)
   const workouts = useCollection(uid, 'workouts', parseWorkout)
+  const cardio = useCollection(uid, 'cardio', parseCardio)
   const now = useNow(60_000)
   const today = dateKey(now)
   const thisMonday = mondayOf(today)
@@ -57,18 +59,18 @@ export function OverviewTab({ uid, profile, onBack }: { uid: string; profile: Pr
   const weeks = useMemo(
     () =>
       Array.from({ length: WEEKS_IN_TABLE }, (_, i) =>
-        weekStats(addDays(monday, -7 * i), today, meals.items, workouts.items, targets),
+        weekStats(addDays(monday, -7 * i), today, meals.items, workouts.items, targets, cardio.items),
       ),
-    [monday, today, meals.items, workouts.items, targets],
+    [monday, today, meals.items, workouts.items, targets, cardio.items],
   )
 
-  if (body.loading || meals.loading || workouts.loading) return <Loader />
+  if (body.loading || meals.loading || workouts.loading || cardio.loading) return <Loader />
 
   const stats = weeks[0]!
   const openWeek = (next: string) => setChosenMonday(next === thisMonday ? null : next)
   const summary = weekSummary(stats, today, weightChange(points, until), targets.protein, proteinOnly)
   const dietDays = dietStreak(meals.items, today)
-  const trainingWeeks = trainingStreak(workouts.items, today)
+  const trainingWeeks = trainingStreak(workouts.items, today, cardio.items)
   const streaks = [
     dietDays > 1 && t('Du har loggat kost {n} dagar i rad.', { n: dietDays }),
     trainingWeeks > 1 && t('Du har tränat {n} veckor i rad.', { n: trainingWeeks }),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { CardioSession } from './cardio.ts'
 import type { MealDay } from './meals.ts'
 import { DEFAULT_PROFILE } from './profile.ts'
 import { dietStreak, mondayOf, trainingStreak, weekNumber, weekStats, weekSummary } from './week.ts'
@@ -32,6 +33,31 @@ const workout = (date: string, weight: number): Workout => {
     ],
   }
 }
+
+const run = (date: string): CardioSession => ({
+  id: date,
+  activity: 'treadmill',
+  at: new Date(`${date}T18:00:00`).getTime(),
+  minutes: 30,
+  effort: { kind: 'speed', kmh: 10, incline: 0 },
+  weightKg: 80,
+})
+
+describe('cardio', () => {
+  const { targets } = DEFAULT_PROFILE
+  const stats = weekStats('2026-12-07', '2026-12-10', [], [], targets, [run('2026-12-08'), run('2026-12-06')])
+
+  it('counts in its own week but does not make a training day', () => {
+    expect(stats.workouts).toBe(1)
+    expect(stats.cardio.minutes).toBe(30)
+    expect(stats.days.every((d) => !d.trainingDay && d.kcalTarget === targets.restKcal)).toBe(true)
+    expect(weekSummary(stats, '2026-12-10', null, 150, false)).toEqual(['Du tränade 1 gång.', 'Motion: 30 min, ≈ 442 kcal.'])
+  })
+
+  it('keeps the training streak going', () => {
+    expect(trainingStreak([workout('2026-11-30', 1)], '2026-12-10', [run('2026-12-08')])).toBe(2)
+  })
+})
 
 describe('weekNumber and mondayOf', () => {
   it('follows the Swedish (ISO) weeks around New Year', () => {

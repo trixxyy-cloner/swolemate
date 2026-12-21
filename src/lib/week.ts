@@ -1,4 +1,5 @@
 import { formatDecimal } from './body.ts'
+import { cardioTotals, formatCardio, type CardioSession } from './cardio.ts'
 import { addDays, dateKey, keyToTime, weekStart } from './dates.ts'
 import { formatWhole, sum, type Nutrients } from './foods.ts'
 import { t } from './i18n.ts'
@@ -27,14 +28,23 @@ export type WeekStats = {
   days: WeekDay[]
   /** Over logged days before today; null when there are none. */
   average: { kcal: number; protein: number; kcalTarget: number; days: number } | null
+  /** Workouts and cardio sessions. */
   workouts: number
+  cardio: { minutes: number; kcal: number }
   /** Total kg lifted. */
   volume: number
   /** The week before; for a running week only up to the same weekday, so the comparison is fair. */
   volumeBefore: number
 }
 
-export function weekStats(monday: string, today: string, meals: MealDay[], allWorkouts: Workout[], targets: Targets): WeekStats {
+export function weekStats(
+  monday: string,
+  today: string,
+  meals: MealDay[],
+  allWorkouts: Workout[],
+  targets: Targets,
+  allCardio: CardioSession[] = [],
+): WeekStats {
   const finished = allWorkouts.filter((w) => w.finishedAt !== null)
   const days = Array.from({ length: 7 }, (_, i): WeekDay => {
     const date = addDays(monday, i)
@@ -59,6 +69,7 @@ export function weekStats(monday: string, today: string, meals: MealDay[], allWo
     })
   const lifted = (list: Workout[]) => list.reduce((total, w) => total + workoutVolume(w), 0)
   const thisWeek = between(monday, addDays(monday, 6))
+  const cardio = allCardio.filter((s) => mondayOf(dateKey(s.at)) === monday)
   const sameDayBefore = addDays(today, -7)
   const sundayBefore = addDays(monday, -1)
 
@@ -74,7 +85,8 @@ export function weekStats(monday: string, today: string, meals: MealDay[], allWo
             kcalTarget: mean((d) => d.kcalTarget),
             days: complete.length,
           },
-    workouts: thisWeek.length,
+    workouts: thisWeek.length + cardio.length,
+    cardio: cardioTotals(cardio),
     volume: lifted(thisWeek),
     volumeBefore: lifted(between(addDays(monday, -7), sameDayBefore < sundayBefore ? sameDayBefore : sundayBefore)),
   }
@@ -90,6 +102,7 @@ export function weekSummary(
 ): string[] {
   const lines: string[] = []
   if (stats.workouts > 0) lines.push(stats.workouts === 1 ? t('Du tränade 1 gång.') : t('Du tränade {n} gånger.', { n: stats.workouts }))
+  if (stats.cardio.minutes > 0) lines.push(t('Motion: {what}.', { what: formatCardio(stats.cardio) }))
   if (stats.average) {
     const { kcal, kcalTarget, days } = stats.average
     if (!proteinOnly) {
@@ -137,8 +150,9 @@ export function dietStreak(meals: MealDay[], today: string): number {
   return streak(new Set(meals.filter((m) => m.entries.length > 0).map((m) => m.date)), today, 1)
 }
 
-/** Weeks in a row with at least one finished workout. */
-export function trainingStreak(workouts: Workout[], today: string): number {
-  const weeks = workouts.filter((w) => w.finishedAt !== null).map((w) => mondayOf(dateKey(w.startedAt)))
+/** Weeks in a row with at least one finished workout or cardio session. */
+export function trainingStreak(workouts: Workout[], today: string, cardio: CardioSession[] = []): number {
+  const times = [...workouts.filter((w) => w.finishedAt !== null).map((w) => w.startedAt), ...cardio.map((s) => s.at)]
+  const weeks = times.map((time) => mondayOf(dateKey(time)))
   return streak(new Set(weeks), mondayOf(today), 7)
 }

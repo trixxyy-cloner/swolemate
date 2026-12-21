@@ -3,6 +3,7 @@ import { useBack } from '../../hooks/useBack.ts'
 import { useNow } from '../../hooks/useNow.ts'
 import { useScreenScroll } from '../../hooks/useScreenScroll.ts'
 import { useTraining } from '../../hooks/useTraining.ts'
+import type { CardioSession } from '../../lib/cardio.ts'
 import { t } from '../../lib/i18n.ts'
 import type { Profile } from '../../lib/profile.ts'
 import { newTemplate, type Template } from '../../lib/templates.ts'
@@ -11,6 +12,7 @@ import { deleteWorkout, saveTemplate, saveWorkout } from '../../lib/trainingStor
 import { startWorkout, type Workout } from '../../lib/workout.ts'
 import { Loader } from '../Loader.tsx'
 import { ActiveWorkout } from './ActiveWorkout.tsx'
+import { CardioSheet } from './CardioSheet.tsx'
 import { ProgramList } from './ProgramList.tsx'
 import { TemplateEditor } from './TemplateEditor.tsx'
 import { TrainingHome } from './TrainingHome.tsx'
@@ -49,6 +51,8 @@ export function TrainingTab({ uid, profile, startInWorkout, startWith, onImmersi
   // The template someone tried to start while another workout was running (null = empty workout).
   const [pendingStart, setPendingStart] = useState<{ template: Template | null } | null>(null)
   const [choosingLog, setChoosingLog] = useState(false)
+  // session null = a new one.
+  const [cardio, setCardio] = useState<{ session: CardioSession | null } | null>(null)
   // A workout just started is used at once instead of waiting for Firestore's snapshot: a second tap on
   // "Starta pass" then sees it and cannot start a duplicate.
   const [started, setStarted] = useState<Workout | null>(startWith)
@@ -101,6 +105,7 @@ export function TrainingTab({ uid, profile, startInWorkout, startWith, onImmersi
   return (
     <>
       {renderView()}
+      {cardio && <CardioSheet uid={uid} session={cardio.session} now={now} onClose={() => setCardio(null)} />}
       {choosingLog && (
         <Sheet title={t('Vad körde du?')} onClose={() => setChoosingLog(false)}>
           {training.templates
@@ -259,6 +264,7 @@ export function TrainingTab({ uid, profile, startInWorkout, startWith, onImmersi
         now={now}
         onStart={start}
         onLogAfterwards={() => setChoosingLog(true)}
+        onOpenCardio={(session) => setCardio({ session })}
         onContinue={() => setView({ kind: 'workout' })}
         onOpenTemplate={(id) => setView({ kind: 'template', id })}
         onNewTemplate={createTemplate}

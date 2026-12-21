@@ -1,4 +1,5 @@
 import type { Training } from '../../hooks/useTraining.ts'
+import { activityOf, cardioKcal, formatCardio, type CardioSession } from '../../lib/cardio.ts'
 import { relativeDay } from '../../lib/dates.ts'
 import { findExercise } from '../../lib/exercises.ts'
 import { t } from '../../lib/i18n.ts'
@@ -13,6 +14,8 @@ type TrainingHomeProps = {
   now: number
   onStart: (template: Template | null) => void
   onLogAfterwards: () => void
+  /** A saved cardio session, or null for a new one. */
+  onOpenCardio: (session: CardioSession | null) => void
   onContinue: () => void
   onOpenTemplate: (id: string) => void
   onNewTemplate: () => void
@@ -35,9 +38,15 @@ function PlayIcon() {
 
 const row = 'flex min-h-14 w-full items-center justify-between gap-3 border-b border-line py-2.5 text-left last:border-b-0'
 
-export function TrainingHome({ training, now, onStart, onLogAfterwards, onContinue, onOpenTemplate, onNewTemplate, onOpenPrograms, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
+export function TrainingHome({ training, now, onStart, onLogAfterwards, onOpenCardio, onContinue, onOpenTemplate, onNewTemplate, onOpenPrograms, onOpenWorkout, onOpenExercise }: TrainingHomeProps) {
   const { templates, workouts, active, exercises } = training
   const next = nextTemplate(templates, workouts)
+  const history = [
+    ...workouts.map((workout) => ({ at: workout.startedAt, workout, session: null })),
+    ...training.cardio.map((session) => ({ at: session.at, workout: null, session })),
+  ]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 10)
   const recentExercises = loggedExercises(workouts).slice(0, 8)
 
   return (
@@ -110,6 +119,9 @@ export function TrainingHome({ training, now, onStart, onLogAfterwards, onContin
         <button type="button" onClick={onNewTemplate} className={`${secondaryButton} rounded-2xl text-[15px]`}>
           {t('Nytt schema')}
         </button>
+        <button type="button" onClick={() => onOpenCardio(null)} className={`${secondaryButton} col-span-2 rounded-2xl text-[15px]`}>
+          {t('Motion')}
+        </button>
       </div>
 
       <section className="flex flex-col gap-1">
@@ -126,11 +138,24 @@ export function TrainingHome({ training, now, onStart, onLogAfterwards, onContin
             </button>
           </div>
         </div>
-        {workouts.length === 0 ? (
+        {history.length === 0 ? (
           <p className="py-2 text-muted">{t('Dina pass hamnar här när du har kört dem.')}</p>
         ) : (
           <ul className="flex flex-col">
-            {workouts.slice(0, 10).map((workout) => {
+            {history.map(({ workout, session }) => {
+              if (session) {
+                return (
+                  <li key={session.id}>
+                    <button type="button" onClick={() => onOpenCardio(session)} className={row}>
+                      <span className="flex flex-col">
+                        <span className="font-semibold">{t(activityOf(session.activity).label)}</span>
+                        <span className="text-sm text-muted">{formatCardio({ minutes: session.minutes, kcal: cardioKcal(session) })}</span>
+                      </span>
+                      <span className="shrink-0 text-sm text-muted">{relativeDay(session.at, now)}</span>
+                    </button>
+                  </li>
+                )
+              }
               const record = newRecords(workouts, workout)[0]
               const recordExercise = record && findExercise(exercises, record.exerciseId)
               return (
