@@ -1,6 +1,7 @@
 import { collection, onSnapshot } from 'firebase/firestore'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { parseBodyDay } from '../lib/body.ts'
+import { parseCardio } from '../lib/cardio.ts'
 import { parseCustomExercise } from '../lib/exercises.ts'
 import { db } from '../lib/firebase.ts'
 import { parseFood } from '../lib/foods.ts'
@@ -46,6 +47,7 @@ const PARSERS: Record<CollectionName, Parse<unknown>> = {
   recipes: parseRecipe,
   meals: parseMealDay,
   bodyMetrics: parseBodyDay,
+  cardio: parseCardio,
 }
 
 /** Loads every list at the start, so no tab has to show a loader, and lets go of them at sign-out. */

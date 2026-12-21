@@ -6,6 +6,7 @@ import { useFoods } from '../hooks/useDiet.ts'
 import { useNow } from '../hooks/useNow.ts'
 import { useScreenScroll } from '../hooks/useScreenScroll.ts'
 import { parseBodyDay, trend } from '../lib/body.ts'
+import { parseCardio } from '../lib/cardio.ts'
 import { dateKey } from '../lib/dates.ts'
 import { formatWhole } from '../lib/foods.ts'
 import { decimal, t } from '../lib/i18n.ts'
@@ -58,6 +59,7 @@ export function ProfileScreen({ user, profile, page, onPageChange }: ProfileScre
   const { foods, loading } = useFoods(uid)
   const meals = useCollection(uid, 'meals', parseMealDay)
   const workouts = useCollection(uid, 'workouts', parseWorkout)
+  const cardio = useCollection(uid, 'cardio', parseCardio)
   const body = useCollection(uid, 'bodyMetrics', parseBodyDay)
   const today = dateKey(useNow(60_000))
   const goHome = () => onPageChange('home')
@@ -107,7 +109,7 @@ export function ProfileScreen({ user, profile, page, onPageChange }: ProfileScre
 
       <div className="grid grid-cols-3 gap-2">
         <Stat value={workouts.loading ? null : workouts.items.filter((w) => w.finishedAt !== null).length} label={t('Pass totalt')} />
-        <Stat value={workouts.loading ? null : trainingStreak(workouts.items, today)} label={t('Träningsveckor i rad')} />
+        <Stat value={workouts.loading || cardio.loading ? null : trainingStreak(workouts.items, today, cardio.items)} label={t('Träningsveckor i rad')} />
         <Stat value={meals.loading ? null : dietStreak(meals.items, today)} label={t('Kostdagar i rad')} />
       </div>
 
