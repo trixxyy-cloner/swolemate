@@ -138,6 +138,7 @@ export function DietTab({ uid, profile }: { uid: string; profile: Profile }) {
   return (
     <>
       <DietHome
+        uid={uid}
         diet={diet}
         profile={profile}
         date={date}
