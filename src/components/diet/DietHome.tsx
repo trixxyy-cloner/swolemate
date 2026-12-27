@@ -8,8 +8,10 @@ import type { Recipe } from '../../lib/recipes.ts'
 import { BarcodeIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons.tsx'
 import { linkButton, primaryButton, secondaryButton } from '../training/ui.tsx'
 import { DayCard } from './DayCard.tsx'
+import { SupplementCard } from './SupplementCard.tsx'
 
 type DietHomeProps = {
+  uid: string
   diet: Diet
   profile: Profile
   date: string
@@ -30,6 +32,7 @@ type DietHomeProps = {
 }
 
 export function DietHome({
+  uid,
   diet,
   profile,
   date,
@@ -200,6 +203,8 @@ export function DietHome({
           </section>
         )
       })}
+
+      <SupplementCard uid={uid} date={date} />
 
       <section className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">

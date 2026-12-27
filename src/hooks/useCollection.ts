@@ -9,6 +9,7 @@ import { createLiveLists, type Listen, type LiveList } from '../lib/liveLists.ts
 import { parseMealDay } from '../lib/meals.ts'
 import { parseRecipe } from '../lib/recipes.ts'
 import type { CollectionName } from '../lib/store.ts'
+import { parseSupplement, parseSupplementDay } from '../lib/supplements.ts'
 import { parseTemplate } from '../lib/templates.ts'
 import { parseWorkout } from '../lib/workout.ts'
 
@@ -46,6 +47,8 @@ const PARSERS: Record<CollectionName, Parse<unknown>> = {
   foods: parseFood,
   recipes: parseRecipe,
   meals: parseMealDay,
+  supplements: parseSupplement,
+  supplementDays: parseSupplementDay,
   bodyMetrics: parseBodyDay,
   cardio: parseCardio,
 }

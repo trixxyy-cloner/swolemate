@@ -505,6 +505,15 @@ export const EN = {
   'Vikttrenden gick upp {kg} kg.': 'Your weight trend went up {kg} kg.',
   'Vikttrenden gick ner {kg} kg.': 'Your weight trend went down {kg} kg.',
 
+  // Supplements
+  Tillskott: 'Supplements',
+  'Mina tillskott': 'My supplements',
+  'Ändra tillskott': 'Edit supplements',
+  'Lägg till vitaminer, kreatin …': 'Add vitamins, creatine …',
+  'Till exempel kreatin': 'For example creatine',
+  'Mängd (valfritt)': 'Amount (optional)',
+  'Till exempel 5 g eller 1 tablett': 'For example 5 g or 1 tablet',
+
   // Cardio
   Motion: 'Cardio',
   'Motion idag: {what}': 'Cardio today: {what}',
