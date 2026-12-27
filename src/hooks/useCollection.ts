@@ -40,7 +40,8 @@ export function useCollection<T>(uid: string, name: CollectionName, parse: Parse
   return useSyncExternalStore(subscribe, () => lists.read<T>(keyOf(uid, name)))
 }
 
-const PARSERS: Record<CollectionName, Parse<unknown>> = {
+// Photos are left out: they are heavy, and only their own screen needs them.
+const PARSERS: Record<Exclude<CollectionName, 'photos' | 'photoFiles'>, Parse<unknown>> = {
   exercises: parseCustomExercise,
   templates: parseTemplate,
   workouts: parseWorkout,
@@ -56,7 +57,7 @@ const PARSERS: Record<CollectionName, Parse<unknown>> = {
 /** Loads every list at the start, so no tab has to show a loader, and lets go of them at sign-out. */
 export function usePreloadedCollections(uid: string): void {
   useEffect(() => {
-    for (const name of Object.keys(PARSERS) as CollectionName[]) {
+    for (const name of Object.keys(PARSERS) as (keyof typeof PARSERS)[]) {
       lists.watch(keyOf(uid, name), listenTo(uid, name, PARSERS[name]), () => {})
     }
     return () => lists.closeAll()

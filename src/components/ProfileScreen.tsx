@@ -17,10 +17,11 @@ import { parseWorkout } from '../lib/workout.ts'
 import { GoalsScreen } from './GoalsScreen.tsx'
 import { SettingsScreen } from './SettingsScreen.tsx'
 import { MyFoods } from './diet/MyFoods.tsx'
-import { ChartIcon, ChevronRightIcon, ForkIcon, GearIcon, TargetIcon } from './icons.tsx'
+import { CameraIcon, ChartIcon, ChevronRightIcon, ForkIcon, GearIcon, TargetIcon } from './icons.tsx'
 import { OverviewTab } from './overview/OverviewTab.tsx'
+import { PhotosScreen } from './photos/PhotosScreen.tsx'
 
-export type ProfilePage = 'home' | 'week' | 'goals' | 'foods' | 'settings'
+export type ProfilePage = 'home' | 'week' | 'photos' | 'goals' | 'foods' | 'settings'
 
 type ProfileScreenProps = {
   user: User
@@ -67,6 +68,7 @@ export function ProfileScreen({ user, profile, page, onPageChange }: ProfileScre
   useScreenScroll(page)
 
   if (page === 'week') return <OverviewTab uid={uid} profile={profile} onBack={goHome} />
+  if (page === 'photos') return <PhotosScreen uid={uid} onBack={goHome} />
   if (page === 'goals') return <GoalsScreen uid={uid} profile={profile} onBack={goHome} />
   if (page === 'settings') return <SettingsScreen uid={uid} profile={profile} onBack={goHome} />
   if (page === 'foods') {
@@ -119,6 +121,12 @@ export function ProfileScreen({ user, profile, page, onPageChange }: ProfileScre
           title={t('Vikt och veckan')}
           note={body.loading ? '–' : weight ? `${decimal(weight.average.toFixed(1))} kg` : t('Väg dig för att se kurvan')}
           onClick={() => onPageChange('week')}
+        />
+        <MenuRow
+          icon={<CameraIcon />}
+          title={t('Bilddagbok')}
+          note={t('Se hur långt du har kommit')}
+          onClick={() => onPageChange('photos')}
         />
         <MenuRow icon={<TargetIcon />} title={t('Mina mål')} note={goals.join(', ')} onClick={() => onPageChange('goals')} />
         <MenuRow

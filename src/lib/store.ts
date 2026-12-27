@@ -13,6 +13,8 @@ export type CollectionName =
   | 'supplementDays'
   | 'bodyMetrics'
   | 'cardio'
+  | 'photos'
+  | 'photoFiles'
 
 export function docRef(uid: string, name: CollectionName, id: string): DocumentReference {
   return doc(db, 'users', uid, name, id)
